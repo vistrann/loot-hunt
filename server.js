@@ -5,75 +5,81 @@ const app = express();
 const port = process.env.PORT || 8080;
 
 app.use(express.json());
-app.use(express.static(__dirname)); // Отдает index.html
+app.use(express.static(__dirname));
 
-// API: Получить баланс игрока
+// Вспомогательная функция для получения ID
+function getUserIdFromInitData(initData) {
+    try {
+        const urlParams = new URLSearchParams(initData);
+        const userJson = urlParams.get('user');
+        if (!userJson) return null;
+        return JSON.parse(userJson).id;
+    } catch (e) {
+        console.error('Ошибка парсинга initData:', e);
+        return null;
+    }
+}
+
+// Получить баланс
 app.post('/api/me', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
 
-    const urlParams = new URLSearchParams(initData);
-    const userJson = urlParams.get('user');
-    
-    if (!userJson) return res.status(401).json({ error: 'Нет юзера' });
-    const user = JSON.parse(userJson);
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные Telegram' });
 
     try {
-        let result = await pool.query('SELECT coins FROM users WHERE telegram_id = $1', [user.id]);
-        
+        let result = await pool.query('SELECT coins FROM users WHERE telegram_id = $1', [userId]);
         if (result.rows.length === 0) {
-            await pool.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [user.id]);
+            await pool.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [userId]);
             return res.json({ coins: 100 });
         }
-        
         res.json({ coins: result.rows[0].coins });
     } catch (err) {
-        console.error(err);
+        console.error('Ошибка в /api/me:', err);
         res.status(500).json({ error: 'Ошибка БД' });
     }
 });
 
-// API: Создать счет на оплату
+// Создать счет на оплату
 app.post('/api/create-invoice', async (req, res) => {
     const { initData, coinsAmount } = req.body;
-    console.log("Пришел запрос на создание счета.
-                Сумма:", coinsAmount);
+    
+    console.log("!!! Пришел запрос на создание счета. Сумма:", coinsAmount); // ВОТ НАШ ЛОГ
+
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
 
-    const urlParams = new URLSearchParams(initData);
-    const userJson = urlParams.get('user');
-    if (!userJson) return res.status(401).json({ error: 'Нет юзера' });
-    const user = JSON.parse(userJson);
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные Telegram' });
 
     try {
-        const invoiceLink = await createInvoiceLink(user.id, coinsAmount);
+        const invoiceLink = await createInvoiceLink(userId, coinsAmount);
         res.json({ invoiceLink });
     } catch (err) {
+        console.error('Ошибка в /api/create-invoice:', err);
         res.status(500).json({ error: 'Не удалось создать счет' });
     }
 });
 
-// Вебхук для бота
+// Вебхук бота
 app.post('/bot-webhook', (req, res) => {
     bot.processUpdate(req.body);
     res.sendStatus(200);
 });
 
-// Обработка открытия кейса на сервере
+// Открытие кейса
 app.post('/api/open-case', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
 
-    const urlParams = new URLSearchParams(initData);
-    const userJson = urlParams.get('user');
-    if (!userJson) return res.status(401).json({ error: 'Нет юзера' });
-    const user = JSON.parse(userJson);
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные Telegram' });
 
     const COST = 10;
-    const client = await pool.connect(); // Вот здесь объявляется client
+    const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [user.id]);
+        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         
         if (result.rows.length === 0) throw new Error('Юзер не найден');
         
@@ -98,13 +104,13 @@ app.post('/api/open-case', async (req, res) => {
         }
 
         const newCoins = currentCoins - COST + winner.value;
-        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, user.id]);
-        await client.query('COMMIT'); // Вот здесь используется client
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
+        await client.query('COMMIT');
 
         res.json({ winner, newBalance: newCoins });
     } catch (err) {
-        await client.query('ROLLBACK');
-        console.error(err);
+        awaitclient.query('ROLLBACK');
+        console.error('Ошибка в open-case:', err);
         res.status(500).json({ error: 'Ошибка сервера' });
     } finally {
         client.release();
