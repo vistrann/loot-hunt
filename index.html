@@ -394,27 +394,44 @@ trong> ·
   const resultElement = document.getElementById("result");
   const button = document.getElementById("openButton");
   const caseBox = document.getElementById("caseBox");
+  
+  // Инициализация Telegram WebApp
+  const tg = window.Telegram.WebApp;
+  tg.expand(); // Разворачиваем на весь экран
 
-  let savedCoins = localStorage.getItem("coins");
-  let coins = savedCoins === null ? 100 : Number(savedCoins);
+  // Добавляем кнопку пополнения на страницу
+  const depositBtn = document.createElement('button');
+  depositBtn.textContent = '⭐ Пополнить';
+  depositBtn.style.marginLeft = '10px';
+  depositBtn.style.background = 'linear-gradient(180deg, #55aaff, #2277dd)';
+  depositBtn.style.color = '#fff';
+  depositBtn.style.border = '1px solid #88ccff';
+  depositBtn.style.boxShadow = '0 5px 0 #114488, 0 10px 24px #2277dd33';
+  document.querySelector('.controls').appendChild(depositBtn);
 
-  if (!Number.isFinite(coins) || coins < 0) coins = 100;
+  let coins = 0;
 
-  function updateCoins() {
+  function updateCoins(newBalance) {
+    coins = newBalance;
     coinsElement.textContent = coins;
-    localStorage.setItem("coins", String(coins));
   }
 
-  function chooseReward() {
-    const roll = Math.random() * 100;
-    let total = 0;
-
-    for (const reward of rewards) {
-      total += reward.chance;
-      if (roll < total) return reward;
+  // 1. Загружаем баланс с сервера при старте
+  async function loadBalance() {
+    try {
+      const res = await fetch('/api/me', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      if (data.coins !== undefined) {
+        updateCoins(data.coins);
+      }
+    } catch (err) {
+      console.error('Ошибка загрузки баланса:', err);
+      resultElement.textContent = "Ошибка подключения к серверу";
     }
-
-    return rewards[0];
   }
 
   function makeItem(reward) {
@@ -429,10 +446,7 @@ trong> ·
 
   function fillReel(winner) {
     reel.innerHTML = "";
-
-    // В длинной ленте победный предмет ставится на заранее заданную позицию.
     const winningIndex = 25;
-
     for (let i = 0; i < 38; i++) {
       if (i === winningIndex) {
         reel.appendChild(makeItem(winner));
@@ -440,55 +454,101 @@ trong> ·
         reel.appendChild(makeItem(rewards[Math.floor(Math.random() * rewards.length)]));
       }
     }
-
     return winningIndex;
   }
 
-  function openCase() {
+  // 2. Логика открытия кейса через сервер
+  async function openCase() {
     if (coins < COST) {
       resultElement.textContent = "Не хватает монет на кейс!";
       return;
     }
 
     button.disabled = true;
-    coins -= COST;
-    updateCoins();
-
     resultElement.textContent = "Кейс крутится...";
     caseBox.classList.remove("opened");
     caseBox.classList.add("opening");
 
-    const winner = chooseReward();
-    const winningIndex = fillReel(winner);
+    try {
+      const res = await fetch('/api/open-case', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      
+      if (data.error) {
+        resultElement.textContent = data.error;
+        button.disabled = false;
+        caseBox.classList.remove("opening");
+        return;
+      }
 
-    // Сбрасываем положение ленты перед новым вращением.
-    reel.style.transition = "none";
-    reel.style.transform = "translateX(0)";
-    void reel.offsetWidth;
+      const winner = data.winner;
+      const winningIndex = fillReel(winner);
+      
+      reel.style.transition = "none";
+      reel.style.transform = "translateX(0)";
+      void reel.offsetWidth;
 
-    const item = reel.children[winningIndex];
-    const roulette = reel.parentElement;
-    const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-    const targetX = roulette.clientWidth / 2 - itemCenter;
+      const item = reel.children[winningIndex];
+      const roulette = reel.parentElement;
+      const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+      const targetX = roulette.clientWidth / 2 - itemCenter;
 
-    reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
-    reel.style.transform = "translateX(" + targetX + "px)";
+      reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
+      reel.style.transform = "translateX(" + targetX + "px)";
 
-    setTimeout(function() {
-      caseBox.classList.remove("opening");
-      caseBox.classList.add("opened");
+      setTimeout(function() {
+        caseBox.classList.remove("opening");
+        caseBox.classList.add("open
+  ed");
+        updateCoins(data.newBalance);
+        resultElement.textContent = "Выпало: " + winner.name + " — +" + winner.value + " монет!";
+        button.disabled = false;
+      }, 5100);
 
-      coins += winner.value;
-      updateCoins();
-
-      resultElement.textContent =
-        "Выпало: " + winner.name + " — +" + winner.value + " монет!";
+    } catch (err) {
+      console.error(err);
+      resultElement.textContent = "Ошибка сервера";
       button.disabled = false;
-    }, 5100);
+      caseBox.classList.remove("opening");
+    }
   }
 
+  // 3. Логика пополнения (Telegram Stars)
+  depositBtn.addEventListener('click', async () => {
+    const amount = prompt("Сколько монет хотите купить? (1 монета = 1 звезда)", "100");
+    if (!amount || isNaN(amount) || amount <= 0) return;
+
+    try {
+      const res = await fetch('/api/create-invoice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData, coinsAmount: parseInt(amount) })
+      });
+      const data = await res.json();
+      
+      if (data.invoiceLink) {
+        tg.openInvoice(data.invoiceLink, (status) => {
+          if (status === 'paid') {
+            resultElement.textContent = "Оплата прошла! Обновляем баланс...";
+            setTimeout(loadBalance, 1500);
+          } else if (status === 'cancelled') {
+            resultElement.textContent = "Оплата отменена";
+          } else {
+            resultElement.textContent = "Ошибка оплаты: " + status;
+          }
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Не удалось создать счет");
+    }
+  });
+
   button.addEventListener("click", openCase);
-  updateCoins();
+  loadBalance();
 </script>
 </body>
 </html>
