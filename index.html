@@ -537,12 +537,12 @@ trong> ·
     }, 5100);
   }
 
-  // Пополнение
-  depositBtn.addEventListener('click', async () => {
-    if (!tg.initData) {
-      alert("Пополнение доступно только внутри Telegram!");
-      return;
-    }
+// Пополнение
+depositBtn.addEventListener('click', async () => {
+  if (!tg.initData) {
+    alert("Telegram не передал данные. Открыто в: " + (window.Telegram ? "Telegram" : "Браузер") + ". initData: [" + tg.initData + "]");
+    return;
+  }
     const amount = prompt("Сколько монет хотите купить? (1 монета = 1 звезда)", "100");
     if (!amount || isNaN(amount) || amount <= 0) return;
 
