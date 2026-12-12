@@ -36,6 +36,8 @@ app.post('/api/me', async (req, res) => {
 // API: Создать счет на оплату
 app.post('/api/create-invoice', async (req, res) => {
     const { initData, coinsAmount } = req.body;
+    console.log("Пришел запрос на создание счета.
+                Сумма:", coinsAmount);
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
 
     const urlParams = new URLSearchParams(initData);
