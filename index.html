@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Охота за лутом</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 16px;
+    color: #f7f8ff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, #26345d 0%, #111729 45%, #090d18 100%);
+  }
+
+  h1 {
+    margin: 4px 0 10px;
+    font-size: clamp(28px, 6vw, 42px);
+    text-shadow: 0 3px 18px #55aaff55;
+  }
+
+  .balance {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid #ffffff22;
+    border-radius: 999px;
+    background: #ffffff0d;
+    color: #ffe28a;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .game {
+    width: min(760px, 100%);
+    margin: 30px auto;
+    padding: 26px 20px 24px;
+    overflow: hidden;
+    border: 1px solid #8da9ff33;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #1b2440, #11182b);
+    box-shadow: 0 20px 60px #0008, inset 0 1px #ffffff12;
+  }
+
+  .game h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+  }
+
+  .description {
+    margin: 0 0 20px;
+    color: #b9c4df;
+  }
+
+  .stage {
+    position: relative;
+    height: 210px;
+    margin: 0 auto 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 800px;
+  }
+
+  .glow {
+    position: absolute;
+    width: 250px;
+    height: 120px;
+    bottom: 14px;
+    border-radius: 50%;
+    background: #348cff33;
+    filter: blur(30px);
+  }
+
+  .case-3d {
+    position: relative;
+    width: 190px;
+    height: 130px;
+    transform-style: preserve-3d;
+    transform: rotateX(-8deg) rotateY(-24deg);
+    transition: transform 0.8s cubic-bezier(.2,.8,.2,1);
+    filter: drop-shadow(0 20px 14px #0008);
+  }
+
+  .case-front {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 3px solid #ffe08a;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #38b9ff, #1553b6 70%, #102b6d);
+    box-shadow: inset 0 0 25px #d9f3ff55;
+    transform: translateZ(32px);
+  }
+
+  .case-front::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid #ffffff66;
+    border-radius: 8px;
+  }
+
+  .case-front::after {
+    content: "";
+    position: absolute;
+    width: 65px;
+    height: 180px;
+    top: -25px;
+    left: -95px;
+    background: linear-gradient(90deg, transparent, #ffffff66, transparent);
+    transform: rotate(25deg);
+  }
+
+  .case-label {
+    position: relative;
+    z-index: 1;
+    padding: 9px 14px;
+    border: 2px solid #ffe08a;
+    border-radius: 9px;
+    background: #102b6ddd;
+    color: #fff1b7;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 4px #0008;
+  }
+
+  .case-side {
+    position: absolute;
+    top: 0;
+    right: -32px;
+    width: 32px;
+    height: 130px;
+    border: 3px solid #d49b38;
+    border-left: 0;
+    border-radius: 0 9px 9px 0;
+    background: linear-gradient(90deg, #17458d, #0b2458);
+    transform: rotateY(90deg);
+    transform-origin: left;
+  }
+
+  .case-top {
+    position: absolute;
+    left: 0;
+    top: -32px;
+    width: 190px;
+    height: 32px;
+    border: 3px solid #ffe08a;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: linear-gradient(90deg, #68d1ff, #2876d5);
+    transform: rotateX(90deg);
+    transform-origin: bottom;
+  }
+
+  .case-3d.opening {
+    animation: caseShake 0.22s linear infinite;
+  }
+
+  .case-3d.opened {
+    transform: rotateX(-15deg) rotateY(335deg) translateY(-8px) scale(1.06);
+  }
+
+  @keyframes caseShake {
+    0%, 100% { transform: rotateX(-8deg) rotateY(-24deg) translateX(0); }
+    25% { transform: rotateX(-8deg) rotateY(-20deg) translateX(-5px); }
+    75% { transform: rotateX(-8deg) rotateY(-28deg) translateX(5px); }
+  }
+
+  .roulette {
+    position: relative;
+    width: 100%;
+    height: 116px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+border: 1px solid #ffffff26;
+    border-radius: 13px;
+    background: #090e1c;
+    box-shadow: inset 0 0 24px #000b;
+  }
+
+  .roulette::before,
+  .roulette::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    width: 55px;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .roulette::before {
+    left: 0;
+    background: linear-gradient(90deg, #090e1c, transparent);
+  }
+
+  .roulette::after {
+    right: 0;
+    background: linear-gradient(270deg, #090e1c, transparent);
+  }
+
+  .marker {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    border-left: 3px solid #fff0a6;
+    filter: drop-shadow(0 0 6px #ffd84a);
+  }
+
+  .marker::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -7px;
+    border-top: 11px solid #fff0a6;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+  }
+
+  .reel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    will-change: transform;
+  }
+
+  .item {
+    width: 96px;
+    height: 84px;
+    flex: 0 0 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #ffffff20;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #222c46, #151c30);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .item .icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .item.common { border-bottom: 3px solid #9da9bd; }
+  .item.rare { border-bottom: 3px solid #43aaff; }
+  .item.epic { border-bottom: 3px solid #bd68ff; }
+  .item.legendary {
+    border-bottom: 3px solid #ffc83d;
+    box-shadow: inset 0 0 15px #ffbb2430;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 13px 24px;
+    border: 1px solid #ffe7a0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffe28a, #f0a92e);
+    color: #392509;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #9a5c16, 0 10px 24px #f5b52c33;
+    transition: transform .15s, filter .15s;
+  }
+
+  button:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #9a5c16;
+  }
+
+  button:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  .price {
+    color: #c6d0e8;
+    font-size: 14px;
+  }
+
+  .result {
+    min-height: 28px;
+    margin: 18px 0 0;
+    color: #ffe28a;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .odds {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #ffffff18;
+    color: #aebbd7;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .odds strong { color: #f3f5ff; }
+
+  max-width: 480px {
+    body { padding: 24px 10px; }
+    .game { padding: 22px 12px; }
+    .stage { height: 190px; }
+    .roulette { height: 104px; }
+    .item { width: 82px; flex-basis: 82px; }
+  }
+</style>
+</head>
+
+<body>
+  <h1>Охота за лутом</h1>
+  <div class="balance">🪙 Монеты: <span id="coins">100</span></div>
+
+  <main class="game">
+    <h2>Синий кейс</h2>
+    <p class="description">Крути кейс и попробуй выбить редкую награду!</p>
+
+    <div class="stage">
+      <div class="glow"></div>
+      <div class="case-3d" id="caseBox">
+        <div class="case-top"></div>
+        <div class="case-front"><div class="case-label">ЛУТ</div></div>
+        <div class="case-side"></div>
+      </div>
+    </div>
+
+    <div class="roulette">
+      <div class="marker"></div>
+      <div class="reel" id="reel"></div>
+    </div>
+
+    <div class="controls">
+      <button id="openButton">ОТКРЫТЬ КЕЙС</button>
+      <span class="price">Цена: 10 монет</span>
+    </div>
+
+    <p class="result" id="result">Нажми кнопку, чтобы открыть кейс</p>
+
+    <div class="odds">
+      Шансы: <strong>Обычная — 50%</strong> ·
+      <strong>Редкая — 30%</s
+trong> ·
+      <strong>Эпическая — 15%</strong> ·
+      <strong>Легендарная — 5%</strong>
+    </div>
+  </main>
+
+<script>
+  const COST = 10;
+
+  const rewards = [
+    { name: "Обычная", value: 2, chance: 50, icon: "🪙", rarity: "common" },
+    { name: "Редкая", value: 10, chance: 30, icon: "💎", rarity: "rare" },
+    { name: "Эпическая", value: 25, chance: 15, icon: "🔮", rarity: "epic" },
+    { name: "Легендарная", value: 100, chance: 5, icon: "👑", rarity: "legendary" }
+  ];
+
+  const coinsElement = document.getElementById("coins");
+  const reel = document.getElementById("reel");
+  const resultElement = document.getElementById("result");
+  const button = document.getElementById("openButton");
+  const caseBox = document.getElementById("caseBox");
+
+  let savedCoins = localStorage.getItem("coins");
+  let coins = savedCoins === null ? 100 : Number(savedCoins);
+
+  if (!Number.isFinite(coins) || coins < 0) coins = 100;
+
+  function updateCoins() {
+    coinsElement.textContent = coins;
+    localStorage.setItem("coins", String(coins));
+  }
+
+  function chooseReward() {
+    const roll = Math.random() * 100;
+    let total = 0;
+
+    for (const reward of rewards) {
+      total += reward.chance;
+      if (roll < total) return reward;
+    }
+
+    return rewards[0];
+  }
+
+  function makeItem(reward) {
+    const item = document.createElement("div");
+    item.className = "item " + reward.rarity;
+    item.innerHTML =
+      '<span class="icon">' + reward.icon + '</span>' +
+      '<span>' + reward.name + '</span>' +
+      '<span>+' + reward.value + ' 🪙</span>';
+    return item;
+  }
+
+  function fillReel(winner) {
+    reel.innerHTML = "";
+
+    // В длинной ленте победный предмет ставится на заранее заданную позицию.
+    const winningIndex = 25;
+
+    for (let i = 0; i < 38; i++) {
+      if (i === winningIndex) {
+        reel.appendChild(makeItem(winner));
+      } else {
+        reel.appendChild(makeItem(rewards[Math.floor(Math.random() * rewards.length)]));
+      }
+    }
+
+    return winningIndex;
+  }
+
+  function openCase() {
+    if (coins < COST) {
+      resultElement.textContent = "Не хватает монет на кейс!";
+      return;
+    }
+
+    button.disabled = true;
+    coins -= COST;
+    updateCoins();
+
+    resultElement.textContent = "Кейс крутится...";
+    caseBox.classList.remove("opened");
+    caseBox.classList.add("opening");
+
+    const winner = chooseReward();
+    const winningIndex = fillReel(winner);
+
+    // Сбрасываем положение ленты перед новым вращением.
+    reel.style.transition = "none";
+    reel.style.transform = "translateX(0)";
+    void reel.offsetWidth;
+
+    const item = reel.children[winningIndex];
+    const roulette = reel.parentElement;
+    const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+    const targetX = roulette.clientWidth / 2 - itemCenter;
+
+    reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
+    reel.style.transform = "translateX(" + targetX + "px)";
+
+    setTimeout(function() {
+      caseBox.classList.remove("opening");
+      caseBox.classList.add("opened");
+
+      coins += winner.value;
+      updateCoins();
+
+      resultElement.textContent =
+        "Выпало: " + winner.name + " — +" + winner.value + " монет!";
+      button.disabled = false;
+    }, 5100);
+  }
+
+  button.addEventListener("click", openCase);
+  updateCoins();
+</script>
+</body>
+</html>
