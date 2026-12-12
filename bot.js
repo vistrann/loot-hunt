@@ -1,35 +1,75 @@
 const TelegramBot = require('node-telegram-bot-api');
+const { Pool } = require('pg');
 
-// Railway сам подставит сюда твой BOT_TOKEN
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token);
 
-// Этот обработчик нужен, чтобы Telegram понял: мы готовы принять оплату
+// Подключение к базе нужно и тут, чтобы начислять монеты
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false }
+});
+
+// Обработчик готовности принять оплату
 bot.on('pre_checkout_query', async (query) => {
     try {
         await bot.answerPreCheckoutQuery(query.id, true);
-        console.log('Оплата подтверждена для:', query.from.id);
     } catch (error) {
         console.error('Ошибка pre_checkout:', error);
         await bot.answerPreCheckoutQuery(query.id, false, { error_message: 'Ошибка' });
     }
 });
 
-// Этот обработчик ловит успешную оплату и начисляет монеты
+// Обработчик успешной оплаты
 bot.on('message', async (msg) => {
     if (msg.successful_payment) {
         const payment = msg.successful_payment;
-        const payload = payment.invoice_payload; // Тут зашифровано, сколько монет дать
+        const payload = payment.invoice_payload; // В payload мы зашифруем количество монет
         const userId = msg.from.id;
-        
-        console.log(`Пользователь ${userId} оплатил. Payload: ${payload}`);
+        const coinsToAdd = parseInt(payload, 10); // Достаем число монет
 
-        // Здесь мы потом напишем код, который начислит монеты в базу.
-        // Пока просто выводим в логи Railway, что оплата прошла.
+        console.log(`Оплата получена! Юзер: ${userId}, Монет: ${coinsToAdd}`);
+
+        try {
+            // Начисляем монеты в базу данных
+            await pool.query(
+                `INSERT INTO users (telegram_id, coins) VALUES ($1, $2)
+                 ON CONFLICT (telegram_id) 
+                 DO UPDATE SET coins = users.coins + $2`,
+                [userId, coinsToAdd]
+            );
+            console.log(`Монеты успешно начислены пользователю ${userId}`);
+            
+            // Отправляем сообщение в чат об успехе
+            await bot.sendMessage(userId, `✅ Успешно пополнено на ${coinsToAdd} монет!`);
+            
+        } catch (err) {
+            console.error('Ошибка при начислении монет:', err);
+        }
     }
 });
 
-// Функция, чтобы сервер мог установить вебхук при запуске
+// Функция создания ссылки на оплату
+async function createInvoiceLink(userId, coinsAmount) {
+    // Цена в Stars = количеству монет (1 к 1)
+    const starsPrice = coinsAmount; 
+
+    try {
+        const link = await bot.createInvoiceLink(
+            `Покупка ${coinsAmount} монет`, 
+            'Пополнение баланса для игры Охота за лутом', 
+            String(coinsAmount), // payload (что придет в successful_payment)
+            '', // provider_token (для Stars оставляем пустым)
+            'XTR', // Валюта: Stars
+            [{ label: `${coinsAmount} монет`, amount: starsPrice }] // amount в Stars
+        );
+        return link;
+    } catch (err) {
+        console.error('Ошибка создания счета:', err);
+        throw err;
+    }
+}
+
 async function setWebhook(url) {
     try {
         await bot.setWebHook(`${url}/bot-webhook`);
@@ -39,4 +79,5 @@ async function setWebhook(url) {
     }
 }
 
-module.exports = { bot, setWebhook };
+// Экспортируем bot, pool и функцию для использования в server.js
+module.exports = { bot, pool, setWebhook, createInvoiceLink };
