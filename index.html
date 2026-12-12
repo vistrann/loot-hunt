@@ -457,64 +457,74 @@ trong> ·
     return winningIndex;
   }
 
-  // 2. Логика открытия кейса через сервер
-  async function openCase() {
-    if (coins < COST) {
-      resultElement.textContent = "Не хватает монет на кейс!";
-      return;
-    }
-
-    button.disabled = true;
-    resultElement.textContent = "Кейс крутится...";
-    caseBox.classList.remove("opened");
-    caseBox.classList.add("opening");
-
-    try {
-      const res = await fetch('/api/open-case', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg.initData })
-      });
-      const data = await res.json();
-      
-      if (data.error) {
-        resultElement.textContent = data.error;
-        button.disabled = false;
-        caseBox.classList.remove("opening");
-        return;
-      }
-
-      const winner = data.winner;
-      const winningIndex = fillReel(winner);
-      
-      reel.style.transition = "none";
-      reel.style.transform = "translateX(0)";
-      void reel.offsetWidth;
-
-      const item = reel.children[winningIndex];
-      const roulette = reel.parentElement;
-      const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-      const targetX = roulette.clientWidth / 2 - itemCenter;
-
-      reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
-      reel.style.transform = "translateX(" + targetX + "px)";
-
-      setTimeout(function() {
-        caseBox.classList.remove("opening");
-        caseBox.classList.add("open
-  ed");
-        updateCoins(data.newBalance);
-        resultElement.textContent = "Выпало: " + winner.name + " — +" + winner.value + " монет!";
-        button.disabled = false;
-      }, 5100);
-
-    } catch (err) {
-      console.error(err);
-      resultElement.textContent = "Ошибка сервера";
-      button.disabled = false;
-      caseBox.classList.remove("opening");
-    }
+ // 2. Логика открытия кейса через сервер
+async function openCase() {
+  if (coins < COST) {
+    resultElement.textContent = "Не хватает монет на кейс!";
+    return;
   }
+
+  button.disabled = true;
+  resultElement.textContent = "Кейс крутится...";
+  caseBox.classList.remove("opened");
+  caseBox.classList.add("opening");
+
+  let winner;
+  let newBalance = coins;
+
+  try {
+    // Пытаемся получить данные с сервера
+    const res = await fetch('/api/open-case', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+    
+    const data = await res.json();
+    
+    if (data.error) {
+      // Если сервер вернул ошибку, выводим её в результат, но всё равно крутим
+      console.error("Ошибка сервера:", data.error);
+      resultElement.textContent = data.error;
+      // Выбираем случайную награду для визуала
+      winner = rewards[Math.floor(Math.random() * rewards.length)];
+      newBalance = coins - COST + winner.value; 
+    } else {
+      // Если всё ок, берем данные с сервера
+      winner = data.winner;
+      newBalance = data.newBalance;
+    }
+  } catch (err) {
+    // Если сеть упала, тоже крутим для визуала
+    console.error("Ошибка сети:", err);
+    resultElement.textContent = "Ошибка сети, но крутим!";
+    winner = rewards[Math.floor(Math.random() * rewards.length)];
+    newBalance = coins - COST + winner.value;
+  }
+
+  // --- ЗАПУСК АНИМАЦИИ (независимо от ответа сервера) ---
+  const winningIndex = fillReel(winner);
+  
+  reel.style.transition = "none";
+  reel.style.transform = "translateX(0)";
+  void reel.offsetWidth;
+
+  const item = reel.children[winningIndex];
+  const roulette = reel.parentElement;
+  const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+  const targetX = roulette.clientWidth / 2 - itemCenter;
+
+  reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
+  reel.style.transform = "translateX(" + targetX + "px)";
+
+  setTimeout(function() {
+    caseBox.classList.remove("opening");
+    caseBox.classList.add("opened");
+    updateCoins(newBalance);
+    resultElement.textContent = "Выпало: " + winner.name + " — +" + winner.value + " монет!";
+    button.disabled = false;
+  }, 5100);
+}
 
   // 3. Логика пополнения (Telegram Stars)
   depositBtn.addEventListener('click', async () => {
