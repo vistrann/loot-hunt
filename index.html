@@ -400,7 +400,6 @@ trong> ·
   
   // Инициализация Telegram WebApp
 const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
-alert("Данные от Telegram: " + (tg.initData ? "Есть" : "Пусто"));
 tg.expand();
 
   // Добавляем кнопку пополнения
