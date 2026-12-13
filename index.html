@@ -539,40 +539,51 @@ trong> ·
 
 // Пополнение
 depositBtn.addEventListener('click', async () => {
+  // Если мы не в телеге, предупреждаем
   if (!tg.initData) {
-    alert("Telegram не передал данные. Открыто в: " + (window.Telegram ? "Telegram" : "Браузер") + ". initData: [" + tg.initData + "]");
+    alert("Ошибка: Открыто вне Telegram. Пожалуйста, откройте Mini App через кнопку меню бота.");
     return;
   }
-    const amount = prompt("Сколько монет хотите купить? (1 монета = 1 звезда)", "100");
-    if (!amount || isNaN(amount) || amount <= 0) return;
 
-    try {
-      const res = await fetch('/api/create-invoice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg.initData, coinsAmount: parseInt(amount) })
+  // Вместо prompt используем фиксированную сумму, чтобы не было багов на iOS
+  const amount = 100; 
+  
+  try {
+    depositBtn.disabled = true;
+    depositBtn.textContent = "Загрузка...";
+
+    const res = await fetch('/api/create-invoice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData, coinsAmount: amount })
+    });
+    const data = await res.json();
+    
+    if (data.invoiceLink) {
+      tg.openInvoice(data.invoiceLink, (status) => {
+        if (status === 'paid') {
+          resultElement.textContent = "Оплата прошла! Обновляем баланс...";
+          setTimeout(loadBalance, 1500);
+        } else if (status === 'cancelled') {
+          resultElement.textContent = "Оплата отменена";
+        } else {
+          resultElement.textContent = "Ошибка оплаты: " + status;
+        }
+        depositBtn.disabled = false;
+        depositBtn.textContent = "⭐ Пополнить";
       });
-      const data = await res.json();
-      
-      if (data.invoiceLink) {
-        tg.openInvoice(data.invoiceLink, (status) => {
-          if (status === 'paid') {
-            resultElement.textContent = "Оплата прошла! Обновляем баланс...";
-            setTimeout(loadBalance, 1500);
-          } else if (status === 'cancelled') {
-            resultElement.textContent = "Оплата отменена";
-          } else {
-            resultElement.textContent = "Ошибка оплаты: " + status;
-          }
-        });
-      } else {
-        alert("Ошибка создания счета: " + (data.error || "неизвестно"));
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Не удалось создать счет");
+    } else {
+      alert("Ошибка создания счета: " + (data.error || "неизвестно"));
+      depositBtn.disabled = false;
+      depositBtn.textContent = "⭐ Пополнить";
     }
-  });
+  } catch (err) {
+    console.error(err);
+    alert("Не удалось создать счет");
+    depositBtn.disabled = false;
+    depositBtn.textContent = "⭐ Пополнить";
+  }
+});
 
   button.addEventListener("click", openCase);
   
