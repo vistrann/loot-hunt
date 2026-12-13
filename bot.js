@@ -59,7 +59,7 @@ async function createInvoiceLink(userId, coinsAmount) {
             `Покупка ${coinsAmount} монет`, 
             'Пополнение баланса для игры Охота за лутом', 
             String(coinsAmount), // payload (что придет в successful_payment)
-            '', // provider_token (для Stars оставляем пустым)
+            undefined, // provider_token (для Stars оставляем пустым)
             'XTR', // Валюта: Stars
             [{ label: `${coinsAmount} монет`, amount: starsPrice }] // amount в Stars
         );
