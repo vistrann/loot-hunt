@@ -396,8 +396,9 @@ trong> ·
   const caseBox = document.getElementById("caseBox");
   
   // Инициализация Telegram WebApp
-  const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
-  tg.expand();
+const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
+alert("Данные от Telegram: " + (tg.initData ? "Есть" : "Пусто"));
+tg.expand();
 
   // Добавляем кнопку пополнения
   const depositBtn = document.createElement('button');
