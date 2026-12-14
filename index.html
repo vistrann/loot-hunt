@@ -355,59 +355,167 @@
 .case-card.red { border-color: #ff5555; box-shadow: inset 0 0 20px #ff555533; }
 .case-card h3 { margin: 0 0 10px; font-size: 18px; }
 .case-card .price { margin-bottom: 10px; font-size: 13px; }
+
+ /* Верхняя панель */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #0c1121;
+  border-bottom: 1px solid #ffffff11;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.balance-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #1b2440;
+  border: 1px solid #ffffff22;
+  font-weight: bold;
+  font-size: 18px;
+}
+.btn-top-deposit {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #6a7bff, #4e5eff);
+  color: #fff;
+  border: none;
+  box-shadow: 0 3px 0 #2a3aaa;
+  font-size: 14px;
+}
+
+/* Основной контент */
+.content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 15px 16px 90px; /* отступ под нижнее меню */
+}
+
+/* Нижнее меню */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: #141c33;
+  border-top: 1px solid #ffffff22;
+  padding: 8px 0;
+  z-index: 200;
+}
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: #8a97b8;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+.nav-btn.active {
+  color: #fff;
+  background: #2a375e;
+}
  
 </style>
 </head>
 
 <body>
-  <h1>Охота за лутом</h1>
-  <div class="balance">🪙 Монеты: <span id="coins">100</span></div>
+  <!-- Шапка с балансом -->
+  <header class="top-bar">
+    <div class="balance-pill">
+      <span style="color: #ffe28a; font-size: 20px;">⭐</span>
+      <span id="coins">100</span>
+      <span style="opacity: 0.6; font-size: 12px;">▾</span>
+    </div>
+    <button id="depositBtn" class="btn-top-deposit">Пополнить</button>
+  </header>
 
-  <main class="game">
-    <h2>Синий кейс</h2>
-    <p class="description">Крути кейс и попробуй выбить редкую награду!</p>
+  <main class="content">
+    <!-- Вкладка 1: Игры (заглушка) -->
+    <section id="tab-games" class="tab-content" style="display: none;">
+      <h2>Игры</h2>
+      <p class="description">Скоро здесь появятся мини-игры!</p>
+    </section>
 
-    <div class="stage">
-      <div class="glow"></div>
-      <div class="case-3d" id="caseBox">
-        <div class="case-top"></div>
-        <div class="case-front"><div class="case-label">ЛУТ</div></div>
-        <div class="case-side"></div>
+    <!-- Вкладка 2: Кейсы -->
+    <section id="tab-cases" class="tab-content">
+      <div class="case-grid">
+        <div class="case-card blue">
+          <div style="font-size: 40px;">🔵</div>
+          <h3>Синий кейс</h3>
+          <span class="price">Цена: 5 монет</span>
+          <button id="openButton">ОТКРЫТЬ</button>
+        </div>
+        <div class="case-card red">
+          <div style="font-size: 40px;">🔴</div>
+          <h3>Красный кейс</h3>
+          <span class="price">Цена: 15 монет</span>
+          <button id="openRedButton" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
+        </div>
       </div>
-    </div>
 
-    <div class="roulette">
-      <div class="marker"></div>
-      <div class="reel" id="reel"></div>
-    </div>
+      <!-- Ежедневный кейс -->
+      <div class="controls" style="margin-top: 15px;">
+        <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border: 1px solid #88ee88;">🎁 Ежедневный кейс</button>
+      </div>
 
-   <div class="case-grid">
-  <div class="case-card blue">
-    <h3>Синий кейс</h3>
-    <span class="price">Цена: 5 монет</span>
-    <button id="openButton">ОТКРЫТЬ</button>
-  </div>
-  <div class="case-card red">
-    <h3>Красный кейс</h3>
-    <span class="price">Цена: 15 монет</span>
-    <button id="openRedButton" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
-  </div>
-</div>
+      <!-- Анимация и результат -->
+      <div class="stage">
+        <div class="glow"></div>
+        <div class="case-3d" id="caseBox">
+          <div class="case-top"></div>
+          <div class="case-front"><div class="case-label">ЛУТ</div></div>
+          <div class="case-side"></div>
+        </div>
+      </div>
 
-<div class="controls" style="margin-top: 10px;">
-  <button id="depositBtn" style="background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff; border: 1px solid #88ccff;">⭐ Пополнить</button>
-  <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border: 1px solid #88ee88;">🎁 Ежедневный кейс</button>
-</div>
+      <div class="roulette">
+        <div class="marker"></div>
+        <div class="reel" id="reel"></div>
+      </div>
 
-    <p class="result" id="result">Нажми кнопку, чтобы открыть кейс</p>
+      <p class="result" id="result">Выбери кейс и нажми «Открыть»</p>
 
-    <div class="odds">
-      Шансы: <strong>Обычная — 50%</strong> ·
-      <strong>Редкая — 30%</strong> ·
-      <strong>Эпическая — 15%</strong> ·
-      <strong>Легендарная — 5%</strong>
-    </div>
+      <div class="odds">
+        <strong>Синий:</strong> Обычная 50% · Редкая 30% · Эпическая 15% · Легендарная 5%
+
+        <strong>Красный:</strong> Редкая · Эпическая · Легендарная · Мифическая
+      </div>
+    </section>
+
+    <!-- Вкладка 3: Задания (заглушка) -->
+    <section id="tab-tasks" class="tab-content" style="display: none;">
+      <h2>Задания</h2>
+      <p class="description">Здесь скоро появятся ежедневные задания!</p>
+    </section>
+
+    <!-- Вкладка 4: Профиль -->
+    <section id="tab-profile" class="tab-content" style="display: none;">
+      <h2>Профиль</h2>
+      <div class="profile-info" style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
+        <p>Ваш ID: <b id="profile-id">—</b></p>
+        <p>Баланс: <b><span id="profile-coins">100</span> 🪙</b></p>
+        <button id="profileAdminBtn" style="display: none; margin-top: 10px;">⚙️ Админ-панель</button>
+      </div>
+    </section>
   </main>
+
+  <!-- Нижнее меню -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-tab="tab-games">Игры</button>
+    <button class="nav-btn active" data-tab="tab-cases">Кейсы</button>
+    <button class="nav-btn" data-tab="tab-tasks">Задания</button>
+    <button class="nav-btn" data-tab="tab-profile">Профиль</button>
+  </nav>
 
   <!-- Модальное окно пополнения -->
   <div id="depositModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center;">
@@ -425,26 +533,26 @@
     </div>
   </div>
 
- <!-- Админ-панель -->
-<div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
-  <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
-    <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
-    
-    <div style="margin-bottom: 20px;">
-      <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
-      <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-      <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-      <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
-    </div>
+  <!-- Админ-панель (без изменений) -->
+  <div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
+    <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
+      <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
+      
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
+        <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+        <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+        <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
+      </div>
 
-    <div style="margin-bottom: 20px;">
-      <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
-      <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
-    </div>
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
+        <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
+      </div>
 
-    <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
+      <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
+    </div>
   </div>
-</div>
  
 <script>
   const COST = 5;
@@ -875,6 +983,29 @@ async function openRedCase() {
 }
 
  openRedButton.addEventListener("click", openRedCase);
+
+ // Переключение вкладок
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.getElementById(btn.dataset.tab).style.display = 'block';
+  });
+});
+
+// Профиль
+const profileCoins = document.getElementById('profile-coins');
+const profileId = document.getElementById('profile-id');
+if (tg.initData) {
+  try {
+    const user = JSON.parse(new URLSearchParams(tg.initData).get('user'));
+    profileId.textContent = user.id;
+    if (user.id === 1622322912) {
+      document.getElementById('profileAdminBtn').style.display = 'inline-block';
+    }
+  } catch(e) {}
+}
  
 </script>
 </body>
