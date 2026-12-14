@@ -436,6 +436,20 @@
   .content { padding: 10px 10px 80px; }
   body { overflow-x: hidden; }
 }
+
+ .confetti-piece {
+  position: fixed;
+  top: -20px;
+  width: 10px;
+  height: 10px;
+  z-index: 99999;
+  pointer-events: none;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
  
 </style>
 </head>
@@ -806,6 +820,7 @@
       caseBoxEl.classList.add('opened');
       updateCoins(newBalance);
       caseResult.textContent = resultText;
+     if (winner.value >= 15) launchConfetti();
       caseOpenBtn.disabled = false;
     }, 5100);
   }
@@ -1117,6 +1132,7 @@ currentArrowAngle = newAngle;
     setTimeout(() => {
       updateCoins(data.newBalance);
       upgradeResult.textContent = data.win 
+       if (data.win) launchConfetti();
         ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
         : `❌ Проигрыш -${bet} монет`;
       upgradeBtn.disabled = false;
@@ -1126,7 +1142,28 @@ currentArrowAngle = newAngle;
     upgradeBtn.disabled = false;
   }
 });
-  
+
+ // ========== КОНФЕТТИ ==========
+function launchConfetti() {
+  const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff'];
+  const count = 80;
+
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (Math.random() * 8 + 6) + 'px';
+    piece.style.height = (Math.random() * 8 + 6) + 'px';
+    piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+ 
 </script>
 </body>
 </html>
