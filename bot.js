@@ -150,4 +150,38 @@ bot.onText(/\/start/, async (msg) => {
     }
 });
 
+// Команда /top — топ-10 игроков по монетам
+bot.onText(/\/top/, async (msg) => {
+    const chatId = msg.chat.id;
+
+    try {
+        // Получаем топ-10 игроков, сортируем по убыванию монет
+        const result = await pool.query(
+            'SELECT telegram_id, coins FROM users ORDER BY coins DESC LIMIT 10'
+        );
+
+        if (result.rows.length === 0) {
+            return bot.sendMessage(chatId, '🏆 Пока нет игроков в топе. Стань первым!');
+        }
+
+        // Формируем красивый список
+        let text = '🏆 <b>Топ-10 игроков «Охоты за лутом»</b>\n\n';
+        
+        const medals = ['🥇', '🥈', '🥉'];
+        
+        result.rows.forEach((user, index) => {
+            const place = index < 3 ? medals[index] : `${index + 1}.`;
+            const name = user.telegram_id; // Показываем ID (можно заменить на имя, если хранить)
+            text += `${place} ID: <code>${name}</code> — 🪙 <b>${user.coins}</b>\n`;
+        });
+
+        text += '\n💡 Крути кейсы и поднимайся в топ!';
+
+        await bot.sendMessage(chatId, text, { parse_mode: 'HTML' });
+    } catch (err) {
+        console.error('Ошибка в /top:', err);
+        bot.sendMessage(chatId, '❌ Не удалось загрузить топ. Попробуйте позже.');
+    }
+});
+
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
