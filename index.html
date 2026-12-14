@@ -1072,6 +1072,8 @@ function updateUpgradeChance() {
 upgradeChance.addEventListener('input', updateUpgradeChance);
 updateUpgradeChance();
 
+let currentArrowAngle = 0; // текущий угол стрелки (накапливается)
+
 upgradeBtn.addEventListener('click', async () => {
   const bet = parseInt(upgradeBet.value);
   const chance = parseInt(upgradeChance.value);
@@ -1093,6 +1095,30 @@ upgradeBtn.addEventListener('click', async () => {
       return;
     }
 
+    // Добавляем 3 полных оборота + целевой угол
+    const baseAngle = data.roll * 3.6; // 0..360
+    const extraTurns = 3 * 360;        // 3 полных оборота
+    
+    // Убеждаемся, что новый угол всегда больше предыдущего (иначе стрелка пойдёт назад)
+    let newAngle = currentArrowAngle + extraTurns + baseAngle;
+    if (newAngle <= currentArrowAngle) newAngle += 360;
+    
+    currentArrowAngle = newAngle;
+
+    upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
+
+    setTimeout(() => {
+      updateCoins(data.newBalance);
+      upgradeResult.textContent = data.win 
+        ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
+        : `❌ Проигрыш -${bet} монет`;
+      upgradeBtn.disabled = false;
+    }, 1500);
+  } catch (err) {
+    upgradeResult.textContent = 'Ошибка соединения';
+    upgradeBtn.disabled = false;
+  }
+});
     // Анимация стрелки
     const targetAngle = data.roll * 3.6;
     upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${targetAngle}deg)`;
