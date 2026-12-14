@@ -80,4 +80,34 @@ async function setWebhook(url) {
 }
 
 // Экспортируем bot, pool и функцию для использования в server.js
+// Команда для выдачи монет (только для админа)
+bot.onText(/\/give (\d+) (\d+)/, async (msg, match) => {
+    const ADMIN_ID = 123456789; // ⚠️ ЗАМЕНИТЕ НА ВАШ TELEGRAM ID!
+    
+    // Проверка: только админ может выдавать монеты
+    if (msg.from.id !== 1622322912) {
+        return bot.sendMessage(msg.chat.id, '❌ У вас нет прав для этой команды.');
+    }
+
+    const targetId = parseInt(match[1]); // Кому выдать (ID пользователя)
+    const amount = parseInt(match[2]);   // Сколько монет
+
+    if (isNaN(targetId) || isNaN(amount) || amount <= 0) {
+        return bot.sendMessage(msg.chat.id, '❌ Неверный формат. Используйте: /give ID СУММА');
+    }
+
+    try {
+        await pool.query(
+            `INSERT INTO users (telegram_id, coins) VALUES ($1, $2)
+             ON CONFLICT (telegram_id) 
+             DO UPDATE SET coins = users.coins + $2`,
+            [targetId, amount]
+        );
+        
+        bot.sendMessage(msg.chat.id, `✅ Успешно начислено ${amount} монет пользователю с ID ${targetId}`);
+    } catch (err) {
+        console.error('Ошибка при выдаче монет:', err);
+        bot.sendMessage(msg.chat.id, '❌ Ошибка базы данных. Попробуйте позже.');
+    }
+});
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
