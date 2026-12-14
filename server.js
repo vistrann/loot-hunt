@@ -109,7 +109,7 @@ app.post('/api/open-case', async (req, res) => {
 
         res.json({ winner, newBalance: newCoins });
     } catch (err) {
-        awaitclient.query('ROLLBACK');
+        await client.query('ROLLBACK');
         console.error('Ошибка в open-case:', err);
         res.status(500).json({ error: 'Ошибка сервера' });
     } finally {
