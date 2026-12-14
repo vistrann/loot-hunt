@@ -184,4 +184,44 @@ bot.onText(/\/top/, async (msg) => {
     }
 });
 
+// Команда /task — приём скриншотов для задания TikTok
+bot.onText(/\/task/, async (msg) => {
+    const chatId = msg.chat.id;
+    const userId = msg.from.id;
+
+    await bot.sendMessage(chatId, 
+        '📱 <b>Задание: Реклама в TikTok</b>\n\n' +
+        'Сними видео, выложи в TikTok, укажи @LootHunt_123_bot в описании и набери 100+ просмотров.\n\n' +
+        '📸 <b>Пришли скриншот статистики прямо в этот чат</b>, и мы проверим его в течение 24 часов.\n\n' +
+        '<i>После проверки тебе начислится 50 монет.</i>',
+        { parse_mode: 'HTML' }
+    );
+});
+
+// Приём фото (скриншотов) и пересылка админу
+bot.on('photo', async (msg) => {
+    const chatId = msg.chat.id;
+    const userId = msg.from.id;
+    const ADMIN_ID = 1622322912; // ⚠️ Твой ID
+
+    // Если фото прислал админ — игнорируем
+    if (userId === ADMIN_ID) return;
+
+    // Пересылаем фото админу с подписью
+    try {
+        await bot.forwardMessage(ADMIN_ID, chatId, msg.message_id);
+        await bot.sendMessage(ADMIN_ID, 
+            `📥 <b>Новая заявка на задание TikTok</b>\n` +
+            `👤 От: <code>${userId}</code> (${msg.from.first_name || 'Игрок'})\n\n` +
+            `Проверь скриншот и начисли 50 монет через админ-панель.`,
+            { parse_mode: 'HTML' }
+        );
+        
+        await bot.sendMessage(chatId, '✅ Скриншот получен! Мы проверим его и начислим монеты.');
+    } catch (err) {
+        console.error('Ошибка пересылки скриншота:', err);
+        await bot.sendMessage(chatId, '❌ Ошибка отправки. Попробуйте позже.');
+    }
+});
+
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
