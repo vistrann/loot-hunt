@@ -703,6 +703,52 @@ adminGiveBtn.addEventListener('click', async () => {
   } else {
     updateCoins(100);
   }
+
+ // --- ЕЖЕДНЕВНЫЙ КЕЙС ---
+const dailyBtn = document.getElementById('dailyBtn');
+
+dailyBtn.addEventListener('click', async () => {
+    if (!tg.initData) {
+        alert("Откройте через Telegram");
+        return;
+    }
+
+    dailyBtn.disabled = true;
+    dailyBtn.textContent = "Открываем...";
+
+    try {
+        const res = await fetch('/api/daily', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg.initData })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+            if (data.remainingHours) {
+                alert(`⏳ Кейс будет доступен через ${data.remainingHours} ч.`);
+            } else {
+                alert("❌ " + data.error);
+            }
+        } else {
+            // Показываем результат
+            const winner = data.winner;
+            if (winner.value === 0) {
+                resultElement.textContent = "💨 Пусто! В следующий раз повезёт.";
+            } else {
+                resultElement.textContent = `${winner.icon} Выпало: ${winner.name}!`;
+            }
+            updateCoins(data.newBalance);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Ошибка соединения");
+    } finally {
+        dailyBtn.disabled = false;
+        dailyBtn.textContent = "🎁 Ежедневный кейс";
+    }
+});
+ 
 </script>
 </body>
 </html>
