@@ -193,81 +193,123 @@ app.post('/api/admin/give', async (req, res) => {
     }
 });
 
-// Ежедневный кейс
+// Ежедневный кейс (рулетка)
 app.post('/api/daily', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
-
     const userId = getUserIdFromInitData(initData);
     if (!userId) return res.status(401).json({ error: 'Неверные данные' });
 
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        
-        // Получаем юзера и время последнего бонуса
-        let result = await client.query(
-            'SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE',
-            [userId]
-        );
-        
-        // Если юзера еще нет — создаем
+        let result = await client.query('SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) {
             await client.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [userId]);
-            result = await client.query(
-                'SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE',
-                [userId]
-            );
+            result = await client.query('SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         }
 
         const lastBonus = result.rows[0].last_bonus;
         const now = new Date();
-
-        // Проверка 24 часов
         if (lastBonus) {
             const diffHours = (now - new Date(lastBonus)) / (1000 * 60 * 60);
             if (diffHours < 24) {
                 await client.query('ROLLBACK');
-                const remaining = 24 - diffHours;
-                return res.status(400).json({ 
-                    error: 'Кейс еще не готов', 
-                    remainingHours: remaining.toFixed(1) 
-                });
+                return res.status(400).json({ error: 'Кейс еще не готов', remainingHours: (24 - diffHours).toFixed(1) });
             }
         }
 
-        // Выбираем приз (шансы в сумме 100)
+        // Награды ежедневного кейса (монеты + редкий гриб)
         const dailyRewards = [
-            { name: "Пусто", value: 0, chance: 25, icon: "💨" },
-            { name: "1 монета", value: 1, chance: 50, icon: "🪙" },
-            { name: "10 монет", value: 10, chance: 20, icon: "💰" },
-            { name: "50 монет", value: 50, chance: 5, icon: "💎" }
+            { name: "1 монета", value: 1, chance: 40, icon: "🪙", rarity: "common" },
+            { name: "5 монет", value: 5, chance: 35, icon: "💰", rarity: "common" },
+            { name: "10 монет", value: 10, chance: 20, icon: "💵", rarity: "rare" },
+            { name: "Гриб", value: 50, chance: 5, icon: "🍄", rarity: "epic" } // Эпический приз
         ];
 
         const roll = Math.random() * 100;
-        let total = 0;
-        let winner = dailyRewards[0];
-        for (const reward of dailyRewards) {
-            total += reward.chance;
-            if (roll < total) { winner = reward; break; }
+        let total = 0, winner = dailyRewards[0];
+        for (const r of dailyRewards) {
+            total += r.chance;
+            if (roll < total) { winner = r; break; }
         }
 
-        // Начисляем монеты и обновляем время
         const newCoins = result.rows[0].coins + winner.value;
-        await client.query(
-            'UPDATE users SET coins = $1, last_bonus = $2 WHERE telegram_id = $3',
-            [newCoins, now, userId]
-        );
+        await client.query('UPDATE users SET coins = $1, last_bonus = $2 WHERE telegram_id = $3', [newCoins, now, userId]);
         await client.query('COMMIT');
-
         res.json({ winner, newBalance: newCoins });
     } catch (err) {
         await client.query('ROLLBACK');
         console.error('Ошибка в /api/daily:', err);
         res.status(500).json({ error: 'Ошибка сервера' });
-    } finally {
-        client.release();
-    }
+    } finally { client.release(); }
+});
+
+// Открытие красного кейса
+app.post('/api/open-red-case', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const COST = 15; // Стоимость красного кейса
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+        
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < COST) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        const rewards = [
+            // РЕДКИЕ (всего 60%)
+            { name: "Хлопушка", value: 5, chance: 15, icon: "🎉", rarity: "rare" },
+            { name: "Алмаз", value: 5, chance: 10, icon: "💎", rarity: "rare" },
+            { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
+            { name: "Розовое сердце", value: 5, chance: 10, icon: "💗", rarity: "rare" },
+            { name: "Цыпа", value: 5, chance: 8, icon: "🐤", rarity: "rare" },
+            { name: "Трехлистный клевер", value: 5, chance: 7, icon: "🍀", rarity: "rare" },
+
+            // ЭПИЧЕСКИЕ (всего 30%)
+            { name: "Шар гаданий", value: 15, chance: 6, icon: "🔮", rarity: "epic" },
+            { name: "Огонёк", value: 15, chance: 5, icon: "🔥", rarity: "epic" },
+            { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "💜", rarity: "epic" },
+            { name: "Перец", value: 15, chance: 5, icon: "🌶️", rarity: "epic" },
+            { name: "Роза", value: 15, chance: 5, icon: "🌹", rarity: "epic" },
+            { name: "Помидор", value: 15, chance: 4, icon: "🍅", rarity: "epic" },
+
+            // ЛЕГЕНДАРНЫЕ (всего 8%)
+            { name: "Снежинка", value: 50, chance: 3, icon: "❄️", rarity: "legendary" },
+            { name: "Синее сердце", value: 50, chance: 2, icon: "💙", rarity: "legendary" },
+            { name: "Огненное сердце", value: 50, chance: 1.5, icon: "❤️‍🔥", rarity: "legendary" },
+            { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
+            { name: "Комета", value: 50, chance: 1, icon: "☄️", rarity: "legendary" },
+
+            // МИФИЧЕСКИЕ (всего 2%)
+            { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "🍀", rarity: "mythic" },
+            { name: "Клубника", value: 100, chance: 1, icon: "🍓", rarity: "mythic" }
+        ];
+
+        const roll = Math.random() * 100;
+        let total = 0, winner = rewards[0];
+        for (const r of rewards) {
+            total += r.chance;
+            if (roll < total) { winner = r; break; }
+        }
+
+        const newCoins = currentCoins - COST + winner.value;
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
+        await client.query('COMMIT');
+        res.json({ winner, newBalance: newCoins });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в open-red-case:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
 });
 
 app.listen(port, '0.0.0.0', async () => {
