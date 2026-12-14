@@ -484,10 +484,28 @@
 </section>
 
     <!-- Вкладка 3: Задания (заглушка) -->
-    <section id="tab-tasks" class="tab-content" style="display: none;">
-      <h2>Задания</h2>
-      <p class="description">Здесь скоро появятся ежедневные задания!</p>
-    </section>
+   <section id="tab-tasks" class="tab-content" style="display: none;">
+  <h2>Задания</h2>
+  
+  <div class="task-card" style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px; border: 1px solid #8da9ff33;">
+    <h3 style="color: #ffe28a; margin-top: 0;">📱 Реклама в TikTok</h3>
+    <p style="color: #b9c4df; font-size: 14px;">Сними видео с нашим ботом, выложи в TikTok и набери 100 просмотров — получи 50 монет!</p>
+    
+    <div style="background: #1b2440; padding: 12px; border-radius: 10px; margin: 15px 0; font-size: 13px; color: #aebbd7;">
+      <b>Как выполнить:</b>
+
+      1. Сними видео и выложи в TikTok
+
+      2. Укажи в описании @LootHunt_123_bot
+
+      3. Набери 100+ просмотров
+
+      4. Отправь скриншот статистики боту
+    </div>
+    
+    <button id="tiktokTaskBtn" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999; width: 100%;">📤 Отправить скриншот боту</button>
+  </div>
+</section>
 
     <!-- Вкладка 4: Профиль -->
     <section id="tab-profile" class="tab-content" style="display: none;">
@@ -998,6 +1016,16 @@ function stopDailyTimer() {
     updateCoins(100);
   }
  checkDailyStatus();
+
+ // Кнопка задания TikTok — открывает чат с ботом
+const tiktokTaskBtn = document.getElementById('tiktokTaskBtn');
+if (tiktokTaskBtn) {
+  tiktokTaskBtn.addEventListener('click', () => {
+    // Открывает чат с ботом и отправляет команду /task
+    tg.openTelegramLink('https://t.me/LootHunt_123_bot?start=task_tiktok');
+  });
+}
+ 
 </script>
 </body>
 </html>
