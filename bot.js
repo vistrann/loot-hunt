@@ -115,9 +115,25 @@ bot.onText(/\/start/, async (msg) => {
     const chatId = msg.chat.id;
     const firstName = msg.from.first_name || 'Игрок';
 
-    // Ссылка на ваше Mini App (проверьте, что имя бота совпадает)
-    const appUrl = 'https://t.me/LootHunt_123_bot/lootHunt';
+    // Ссыл// Обработчик команды /start
+bot.onText(/\/start(.*)/, async (msg, match) => {
+    const chatId = msg.chat.id;
+    const firstName = msg.from.first_name || 'Игрок';
+    const payload = match[1] ? match[1].trim() : '';
 
+    // Если пришли по кнопке задания TikTok
+    if (payload === 'task_tiktok') {
+        await bot.sendMessage(chatId,
+            '📱 <b>Задание: Реклама в TikTok</b>\n\n' +
+            'Сними видео, выложи в TikTok, укажи @LootHunt_123_bot в описании и набери 100+ просмотров.\n\n' +
+            '📸 <b>Пришли скриншот статистики прямо в этот чат</b>, и мы проверим его в течение 24 часов.\n\n' +
+            '<i>После проверки тебе начислится 50 монет.</i>',
+            { parse_mode: 'HTML' }
+        );
+        return;
+    }
+
+    // Обычное приветствие
     const text = `
 🎁 <b>Добро пожаловать в «Охоту за лутом»!</b>
 
@@ -149,7 +165,7 @@ bot.onText(/\/start/, async (msg) => {
         console.error('Ошибка отправки приветствия:', err);
     }
 });
-
+    
 // Команда /top — топ-10 игроков по монетам
 bot.onText(/\/top/, async (msg) => {
     const chatId = msg.chat.id;
