@@ -358,7 +358,9 @@ app.post('/api/upgrade', async (req, res) => {
         // Определяем выигрыш
         const roll = Math.random() * 100;
         const win = roll < chance;
-        const newCoins = win ? currentCoins + bet * (multiplier - 1) : currentCoins - bet;
+       const newCoins = win 
+    ? currentCoins - bet + Math.round(bet * multiplier) 
+    : currentCoins - bet;
 
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [Math.round(newCoins), userId]);
         await client.query('COMMIT');
