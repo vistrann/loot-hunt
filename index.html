@@ -424,6 +424,18 @@
   color: #fff;
   background: #2a375e;
 }
+
+ max-width: 600px {
+  .case-grid { grid-template-columns: 1fr 1fr !important; }
+  .case-card { padding: 10px; }
+  .case-card h3 { font-size: 15px; }
+  .case-card button { padding: 10px 12px; font-size: 14px; }
+  .top-bar { flex-wrap: wrap; padding: 8px; }
+  .balance-pill { font-size: 15px; padding: 6px 10px; }
+  .btn-top-deposit { padding: 6px 12px; font-size: 13px; }
+  .content { padding: 10px 10px 80px; }
+  body { overflow-x: hidden; }
+}
  
 </style>
 </head>
@@ -448,7 +460,7 @@
 
     <!-- Вкладка 2: Кейсы -->
 <section id="tab-cases" class="tab-content">
-  <div class="case-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+  <div class="case-grid">
     <div class="case-card blue">
       <div style="font-size: 40px;">🔵</div>
       <h3>Синий кейс</h3>
