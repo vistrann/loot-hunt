@@ -448,49 +448,49 @@
 
     <!-- Вкладка 2: Кейсы -->
     <section id="tab-cases" class="tab-content">
-      <div class="case-grid">
-        <div class="case-card blue">
-          <div style="font-size: 40px;">🔵</div>
-          <h3>Синий кейс</h3>
-          <span class="price">Цена: 5 монет</span>
-          <button id="openButton">ОТКРЫТЬ</button>
-        </div>
-        <div class="case-card red">
-          <div style="font-size: 40px;">🔴</div>
-          <h3>Красный кейс</h3>
-          <span class="price">Цена: 15 монет</span>
-          <button id="openRedButton" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
-        </div>
-      </div>
+     <div class="case-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+  <div class="case-card blue">
+    <div style="font-size: 40px;">🔵</div>
+    <h3>Синий кейс</h3>
+    <span class="price">Цена: 5 монет</span>
+    <button id="openBlueCase">ОТКРЫТЬ</button>
+  </div>
+  <div class="case-card red">
+    <div style="font-size: 40px;">🔴</div>
+    <h3>Красный кейс</h3>
+    <span class="price">Цена: 15 монет</span>
+    <button id="openRedCase" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
+  </div>
+  <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
+    <div style="font-size: 40px;">🎁</div>
+    <h3>Ежедневный</h3>
+    <span class="price">Бесплатно</span>
+    <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border-color: #88ee88;">ОТКРЫТЬ</button>
+  </div>
+</div>
 
-      <!-- Ежедневный кейс -->
-      <div class="controls" style="margin-top: 15px;">
-        <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border: 1px solid #88ee88;">🎁 Ежедневный кейс</button>
-      </div>
-
-      <!-- Анимация и результат -->
-      <div class="stage">
-        <div class="glow"></div>
-        <div class="case-3d" id="caseBox">
-          <div class="case-top"></div>
-          <div class="case-front"><div class="case-label">ЛУТ</div></div>
-          <div class="case-side"></div>
-        </div>
-      </div>
-
-      <div class="roulette">
-        <div class="marker"></div>
-        <div class="reel" id="reel"></div>
-      </div>
-
-      <p class="result" id="result">Выбери кейс и нажми «Открыть»</p>
-
-      <div class="odds">
-        <strong>Синий:</strong> Обычная 50% · Редкая 30% · Эпическая 15% · Легендарная 5%
-
-        <strong>Красный:</strong> Редкая · Эпическая · Легендарная · Мифическая
-      </div>
-    </section>
+      <section id="tab-cases" class="tab-content">
+  <div class="case-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="case-card blue">
+      <div style="font-size: 40px;">🔵</div>
+      <h3>Синий кейс</h3>
+      <span class="price">Цена: 5 монет</span>
+      <button id="openBlueCase">ОТКРЫТЬ</button>
+    </div>
+    <div class="case-card red">
+      <div style="font-size: 40px;">🔴</div>
+      <h3>Красный кейс</h3>
+      <span class="price">Цена: 15 монет</span>
+      <button id="openRedCase" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
+    </div>
+    <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
+      <div style="font-size: 40px;">🎁</div>
+      <h3>Ежедневный</h3>
+      <span class="price">Бесплатно</span>
+      <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border-color: #88ee88;">ОТКРЫТЬ</button>
+    </div>
+  </div>
+</section>
 
     <!-- Вкладка 3: Задания (заглушка) -->
     <section id="tab-tasks" class="tab-content" style="display: none;">
@@ -554,77 +554,106 @@
     </div>
   </div>
  
+ <!-- Окно открытого кейса -->
+<div id="caseModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
+  <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
+    <h2 id="caseModalTitle" style="color: #ffe28a;">Кейс</h2>
+    
+    <div class="stage">
+      <div class="glow"></div>
+      <div class="case-3d" id="caseBox">
+        <div class="case-top"></div>
+        <div class="case-front"><div class="case-label">ЛУТ</div></div>
+        <div class="case-side"></div>
+      </div>
+    </div>
+
+    <div class="roulette">
+      <div class="marker"></div>
+      <div class="reel" id="reel"></div>
+    </div>
+
+    <button id="caseOpenBtn" style="width: 100%; margin: 10px 0;">ОТКРЫТЬ</button>
+    <p class="result" id="caseResult">Нажми кнопку, чтобы открыть</p>
+
+    <div id="caseOdds" class="odds" style="text-align: left; font-size: 12px; max-height: 150px; overflow-y: auto;"></div>
+
+    <button id="caseCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555; margin-top: 10px;">Закрыть</button>
+  </div>
+</div>
+ 
 <script>
-  const COST = 5;
+  // ========== ДАННЫЕ ==========
+  const COST_BLUE = 5;
+  const COST_RED = 15;
 
   const rewards = [
-  // ОБЫЧНЫЕ (всего 50%)
-  { name: "Мишка", value: 1, chance: 15, icon: "🧸", rarity: "common" },
-  { name: "Красное сердце", value: 1, chance: 15, icon: "❤️", rarity: "common" },
-  { name: "Какашка", value: 1, chance: 10, icon: "💩", rarity: "common" },
-  { name: "Пиво", value: 2, chance: 10, icon: "🍺", rarity: "common" },
+    { name: "Мишка", value: 1, chance: 15, icon: "🧸", rarity: "common" },
+    { name: "Красное сердце", value: 1, chance: 15, icon: "❤️", rarity: "common" },
+    { name: "Какашка", value: 1, chance: 10, icon: "💩", rarity: "common" },
+    { name: "Пиво", value: 2, chance: 10, icon: "🍺", rarity: "common" },
+    { name: "Алмаз", value: 5, chance: 8, icon: "💎", rarity: "rare" },
+    { name: "Розовое сердце", value: 5, chance: 8, icon: "💗", rarity: "rare" },
+    { name: "Лотос", value: 5, chance: 7, icon: "🪷", rarity: "rare" },
+    { name: "Ловец снов", value: 5, chance: 7, icon: "🪶", rarity: "rare" },
+    { name: "Шар гаданий", value: 15, chance: 3, icon: "🔮", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 2, icon: "🌹", rarity: "epic" },
+    { name: "Звезда", value: 15, chance: 2, icon: "⭐", rarity: "epic" },
+    { name: "Огонёк", value: 15, chance: 2, icon: "🔥", rarity: "epic" },
+    { name: "Суши", value: 15, chance: 2, icon: "🍣", rarity: "epic" },
+    { name: "Зелёное сердце", value: 15, chance: 2, icon: "💚", rarity: "epic" },
+    { name: "Голубое сердце", value: 15, chance: 2, icon: "🩵", rarity: "epic" },
+    { name: "Корона", value: 50, chance: 1.5, icon: "👑", rarity: "legendary" },
+    { name: "Снежинка", value: 50, chance: 1.5, icon: "❄️", rarity: "legendary" },
+    { name: "Синее сердце", value: 50, chance: 1, icon: "💙", rarity: "legendary" },
+    { name: "Радуга", value: 50, chance: 0.5, icon: "🌈", rarity: "legendary" },
+    { name: "Манго", value: 50, chance: 0.25, icon: "🥭", rarity: "legendary" },
+    { name: "Диско шар", value: 50, chance: 0.25, icon: "🪩", rarity: "legendary" }
+  ];
 
-  // РЕДКИЕ (всего 30%)
-  { name: "Алмаз", value: 5, chance: 8, icon: "💎", rarity: "rare" },
-  { name: "Розовое сердце", value: 5, chance: 8, icon: "💗", rarity: "rare" },
-  { name: "Лотос", value: 5, chance: 7, icon: "🪷", rarity: "rare" },
-  { name: "Ловец снов", value: 5, chance: 7, icon: "🪶", rarity: "rare" },
+  const redRewards = [
+    { name: "Хлопушка", value: 5, chance: 15, icon: "🎉", rarity: "rare" },
+    { name: "Алмаз", value: 5, chance: 10, icon: "💎", rarity: "rare" },
+    { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
+    { name: "Розовое сердце", value: 5, chance: 10, icon: "💗", rarity: "rare" },
+    { name: "Цыпа", value: 5, chance: 8, icon: "🐤", rarity: "rare" },
+    { name: "Трехлистный клевер", value: 5, chance: 7, icon: "🍀", rarity: "rare" },
+    { name: "Шар гаданий", value: 15, chance: 6, icon: "🔮", rarity: "epic" },
+    { name: "Огонёк", value: 15, chance: 5, icon: "🔥", rarity: "epic" },
+    { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "💜", rarity: "epic" },
+    { name: "Перец", value: 15, chance: 5, icon: "🌶️", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 5, icon: "🌹", rarity: "epic" },
+    { name: "Помидор", value: 15, chance: 4, icon: "🍅", rarity: "epic" },
+    { name: "Снежинка", value: 50, chance: 3, icon: "❄️", rarity: "legendary" },
+    { name: "Синее сердце", value: 50, chance: 2, icon: "💙", rarity: "legendary" },
+    { name: "Огненное сердце", value: 50, chance: 1.5, icon: "❤️‍🔥", rarity: "legendary" },
+    { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
+    { name: "Комета", value: 50, chance: 1, icon: "☄️", rarity: "legendary" },
+    { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "🍀", rarity: "mythic" },
+    { name: "Клубника", value: 100, chance: 1, icon: "🍓", rarity: "mythic" }
+  ];
 
-  // ЭПИЧЕСКИЕ (всего 15%)
-  { name: "Шар гаданий", value: 15, chance: 3, icon: "🔮", rarity: "epic" },
-  { name: "Роза", value: 15, chance: 2, icon: "🌹", rarity: "epic" },
-  { name: "Звезда", value: 15, chance: 2, icon: "⭐", rarity: "epic" },
-  { name: "Огонёк", value: 15, chance: 2, icon: "🔥", rarity: "epic" },
-  { name: "Суши", value: 15, chance: 2, icon: "🍣", rarity: "epic" },
-  { name: "Зелёное сердце", value: 15, chance: 2, icon: "💚", rarity: "epic" },
-  { name: "Голубое сердце", value: 15, chance: 2, icon: "🩵", rarity: "epic" },
+  const dailyRewards = [
+    { name: "1 монета", value: 1, chance: 40, icon: "🪙", rarity: "common" },
+    { name: "5 монет", value: 5, chance: 35, icon: "💰", rarity: "common" },
+    { name: "10 монет", value: 10, chance: 20, icon: "💵", rarity: "rare" },
+    { name: "Гриб", value: 50, chance: 5, icon: "🍄", rarity: "epic" }
+  ];
 
-  // ЛЕГЕНДАРНЫЕ (всего 5%)
-  { name: "Корона", value: 50, chance: 1.5, icon: "👑", rarity: "legendary" },
-  { name: "Снежинка", value: 50, chance: 1.5, icon: "❄️", rarity: "legendary" },
-  { name: "Синее сердце", value: 50, chance: 1, icon: "💙", rarity: "legendary" },
-  { name: "Радуга", value: 50, chance: 0.5, icon: "🌈", rarity: "legendary" },
-  { name: "Манго", value: 50, chance: 0.25, icon: "🥭", rarity: "legendary" },
-  { name: "Диско шар", value: 50, chance: 0.25, icon: "🪩", rarity: "legendary" }
-];
- const redRewards = [
-  { name: "Хлопушка", value: 5, chance: 15, icon: "🎉", rarity: "rare" },
-  { name: "Алмаз", value: 5, chance: 10, icon: "💎", rarity: "rare" },
-  { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
-  { name: "Розовое сердце", value: 5, chance: 10, icon: "💗", rarity: "rare" },
-  { name: "Цыпа", value: 5, chance: 8, icon: "🐤", rarity: "rare" },
-  { name: "Трехлистный клевер", value: 5, chance: 7, icon: "🍀", rarity: "rare" },
-  { name: "Шар гаданий", value: 15, chance: 6, icon: "🔮", rarity: "epic" },
-  { name: "Огонёк", value: 15, chance: 5, icon: "🔥", rarity: "epic" },
-  { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "💜", rarity: "epic" },
-  { name: "Перец", value: 15, chance: 5, icon: "🌶️", rarity: "epic" },
-  { name: "Роза", value: 15, chance: 5, icon: "🌹", rarity: "epic" },
-  { name: "Помидор", value: 15, chance: 4, icon: "🍅", rarity: "epic" },
-  { name: "Снежинка", value: 50, chance: 3, icon: "❄️", rarity: "legendary" },
-  { name: "Синее сердце", value: 50, chance: 2, icon: "💙", rarity: "legendary" },
-  { name: "Огненное сердце", value: 50, chance: 1.5, icon: "❤️‍🔥", rarity: "legendary" },
-  { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
-  { name: "Комета", value: 50, chance: 1, icon: "☄️", rarity: "legendary" },
-  { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "🍀", rarity: "mythic" },
-  { name: "Клубника", value: 100, chance: 1, icon: "🍓", rarity: "mythic" }
-];
-
-  const coinsElement = document.getElementById("coins");
-  const reel = document.getElementById("reel");
-  const resultElement = document.getElementById("result");
-  const button = document.getElementById("openButton");
-  const caseBox = document.getElementById("caseBox");
-  const depositBtn = document.getElementById("depositBtn");
-
-  // Инициализация Telegram WebApp
+  // ========== ИНИЦИАЛИЗАЦИЯ ==========
   const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
   tg.expand();
 
-  let coins = 100;
+  const coinsElement = document.getElementById('coins');
+  const profileCoins = document.getElementById('profile-coins');
+  const profileId = document.getElementById('profile-id');
+  const resultElement = document.getElementById('result');
+ let coins = 100;
 
   function updateCoins(newBalance) {
     coins = newBalance;
     coinsElement.textContent = coins;
+    if (profileCoins) profileCoins.textContent = coins;
   }
 
   async function loadBalance() {
@@ -636,120 +665,165 @@
         body: JSON.stringify({ initData: tg.initData })
       });
       const data = await res.json();
-      if (data.coins !== undefined) {
-        updateCoins(data.coins);
-      }
+      if (data.coins !== undefined) updateCoins(data.coins);
     } catch (err) {
       console.error('Ошибка загрузки баланса:', err);
     }
   }
 
-  function chooseReward() {
-    const roll = Math.random() * 100;
-    let total = 0;
-    for (const reward of rewards) {
-      total += reward.chance;
-      if (roll < total) return reward;
+  // ========== ВКЛАДКИ ==========
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+      document.getElementById(btn.dataset.tab).style.display = 'block';
+    });
+  });
+
+  // Профиль
+  if (tg.initData) {
+    try {
+      const user = JSON.parse(new URLSearchParams(tg.initData).get('user'));
+      profileId.textContent = user.id;
+      if (user.id === 1622322912) {
+        document.getElementById('profileAdminBtn').style.display = 'inline-block';
+      }
+    } catch(e) {}
+  }
+
+  // ========== МОДАЛЬНОЕ ОКНО КЕЙСА ==========
+  const caseModal = document.getElementById('caseModal');
+  const caseModalTitle = document.getElementById('caseModalTitle');
+  const caseOpenBtn = document.getElementById('caseOpenBtn');
+  const caseCloseBtn = document.getElementById('caseCloseBtn');
+  const caseResult = document.getElementById('caseResult');
+  const caseOdds = document.getElementById('caseOdds');
+  const reelEl = document.getElementById('reel');
+  const caseBoxEl = document.getElementById('caseBox');
+
+  let currentCaseType = null;
+
+  function openCaseModal(type) {
+    currentCaseType = type;
+    caseModal.style.display = 'block';
+    caseResult.textContent = 'Нажми кнопку, чтобы открыть';
+    caseOdds.innerHTML = '';
+
+    if (type === 'blue') {
+      caseModalTitle.textContent = '🔵 Синий кейс';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 5 МОНЕТ';
+      caseOpenBtn.disabled = false;
+      caseOpenBtn.onclick = () => openCase('blue', '/api/open-case', 5, rewards);
+    } else if (type === 'red') {
+      caseModalTitle.textContent = '🔴 Красный кейс';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 15 МОНЕТ';
+      caseOpenBtn.disabled = false;
+      caseOpenBtn.onclick = () => openCase('red', '/api/open-red-case', 15, redRewards);
+    } else if (type === 'daily') {
+      caseModalTitle.textContent = '🎁 Ежедневный кейс';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО';
+      caseOpenBtn.disabled = false;
+      caseOpenBtn.onclick = () => openCase('daily', '/api/daily', 0, dailyRewards);
     }
-    return rewards[0];
   }
 
-  function makeItem(reward) {
-    const item = document.createElement("div");
-    item.className = "item " + reward.rarity;
-    item.innerHTML =
-      '<span class="icon">' + reward.icon + '</span>' +
-      '<span>' + reward.name + '</span>' +
-      '<span>+' + reward.value + ' 🪙</span>';
-    return item;
-  }
+  document.getElementById('openBlueCase').addEventListener('click', () => openCaseModal('blue'));
+  document.getElementById('openRedCase').addEventListener('click', () => openCaseModal('red'));
+  document.getElementById('dailyBtn').addEventListener('click', () => openCaseModal('daily'));
 
-  function fillReel(winner) {
-    reel.innerHTML = "";
+  caseCloseBtn.addEventListener('click', () => {
+    caseModal.style.display = 'none';
+  });
+
+  function fillReel(rewardList, winner) {
+    reelEl.innerHTML = '';
     const winningIndex = 25;
     for (let i = 0; i < 38; i++) {
-      if (i === winningIndex) {
-        reel.appendChild(makeItem(winner));
-      } else {
-        reel.appendChild(makeItem(rewards[Math.floor(Math.random() * rewards.length)]));
-      }
+      const reward = i === winningIndex ? winner : rewardList[Math.floor(Math.random() * rewardList.length)];
+      const item = document.createElement('div');
+      item.className = 'item ' + reward.rarity;
+      item.innerHTML = `<span class="icon">${reward.icon}</span><span>${reward.name}</span><span>+${reward.value} 🪙</span>`;
+      reelEl.appendChild(item);
     }
     return winningIndex;
   }
 
-  async function openCase() {
-    if (coins < COST) {
-      resultElement.textContent = "Не хватает монет на кейс!";
-      return;
-    }
+  function renderOdds(rewardList) {
+    caseOdds.innerHTML = rewardList.map(r => `<div>${r.icon} ${r.name} — ${r.chance}%</div>`).join('');
+  }
 
-    button.disabled = true;
-    resultElement.textContent = "Кейс крутится...";
-    caseBox.classList.remove("opened");
-    caseBox.classList.add("opening");
+  function animateReel(rewardList, winner, newBalance, resultText) {
+    const winningIndex = fillReel(rewardList, winner);
+    reelEl.style.transition = 'none';
+    reelEl.style.transform = 'translateX(0)';
+    void reelEl.offsetWidth;
 
-    let winner;
-    let newBalance;
+    const item = reelEl.children[winningIndex];
+    const roulette = reelEl.parentElement;
+    const targetX = roulette.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
 
-    if (!tg.initData) {
-      winner = chooseReward();
-      newBalance = coins - COST + winner.value;
-    } else {
-      try {
-        const res = await fetch('/api/open-case', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ initData: tg.initData })
-        });
-        const data = await res.json();
+    reelEl.style.transition = 'transform 5s cubic-bezier(.08,.72,.12,1)';
+    reelEl.style.transform = 'translateX(' + targetX + 'px)';
 
-        if (data.error) {
-          console.error("Сервер сказал:", data.error);
-          winner = chooseReward();
-          newBalance = coins - COST + winner.value;
-        } else {
-          winner = data.winner;
-          newBalance = data.newBalance;
-        }
-      } catch (err) {
-        console.error("Ошибка сети:", err);
-        winner = chooseReward();
-        newBalance = coins - COST + winner.value;
-      }
-    }
+    caseBoxEl.classList.remove('opened');
+    caseBoxEl.classList.add('opening');
 
-    const winningIndex = fillReel(winner);
-
-    reel.style.transition = "none";
-    reel.style.transform = "translateX(0)";
-    void reel.offsetWidth;
-
-    const item = reel.children[winningIndex];
-    const roulette = reel.parentElement;
-    const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-    const targetX = roulette.clientWidth / 2 - itemCenter;
-
-    reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
-    reel.style.transform = "translateX(" + targetX + "px)";
-
-    setTimeout(function() {
-      caseBox.classList.remove("opening");
-      caseBox.classList.add("opened");
+    setTimeout(() => {
+      caseBoxEl.classList.remove('opening');
+      caseBoxEl.classList.add('opened');
       updateCoins(newBalance);
-      resultElement.textContent = "Выпало: " + winner.name + " — +" + winner.value + " монет!";
-      button.disabled = false;
+      caseResult.textContent = resultText;
+      caseOpenBtn.disabled = false;
     }, 5100);
   }
 
-  // Логика модального окна пополнения
+  async function openCase(type, endpoint, cost, rewardList) {
+    if (caseOpenBtn.disabled) return;
+    caseOpenBtn.disabled = true;
+    caseResult.textContent = 'Крутим...';
+    caseBoxEl.classList.remove('opened');
+    caseBoxEl.classList.add('opening');
+
+    renderOdds(rewardList);
+
+    if (!tg.initData) {
+      const roll = Math.random() * 100;
+      let total = 0, winner = rewardList[0];
+      for (const r of rewardList) { total += r.chance; if (roll < total) { winner = r; break; } }
+      const newBalance = coins - cost + winner.value;
+      animateReel(rewardList, winner, newBalance, `Выпало: ${winner.name}`);
+      return;
+    }
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      if (data.error) {
+        caseResult.textContent = '❌ ' + data.error;
+        caseOpenBtn.disabled = false;
+        caseBoxEl.classList.remove('opening');
+        return;
+      }
+      animateReel(rewardList, data.winner, data.newBalance, `Выпало: ${data.winner.name} — +${data.winner.value} 🪙`);
+    } catch (err) {
+      caseResult.textContent = 'Ошибка соединения';
+      caseOpenBtn.disabled = false;
+      caseBoxEl.classList.remove('opening');
+    }
+  }
+
+  // ========== ПОПОЛНЕНИЕ ==========
+  const depositBtn = document.getElementById('depositBtn');
   const depositModal = document.getElementById('depositModal');
   const closeModalBtn = document.getElementById('closeModalBtn');
 
   depositBtn.addEventListener('click', () => {
-    if (!tg.initData) {
-      alert("Ошибка: Откройте приложение через кнопку меню бота.");
-      return;
-    }
+    if (!tg.initData) return alert('Откройте через Telegram');
     depositModal.style.display = 'flex';
   });
 
@@ -761,9 +835,8 @@
     btn.addEventListener('click', async (e) => {
       const amount = parseInt(e.target.getAttribute('data-amount'));
       depositModal.style.display = 'none';
-
       depositBtn.disabled = true;
-      depositBtn.textContent = "Загрузка...";
+      depositBtn.textContent = 'Загрузка...';
 
       try {
         const res = await fetch('/api/create-invoice', {
@@ -776,237 +849,99 @@
         if (data.invoiceLink) {
           tg.openInvoice(data.invoiceLink, (status) => {
             if (status === 'paid') {
-              resultElement.textContent = "Оплата прошла! Обновляем баланс...";
+              resultElement.textContent = 'Оплата прошла! Обновляем баланс...';
               setTimeout(loadBalance, 1500);
             } else if (status === 'cancelled') {
-              resultElement.textContent = "Оплата отменена";
+              resultElement.textContent = 'Оплата отменена';
             } else {
-              resultElement.textContent = "Ошибка оплаты: " + status;
+              resultElement.textContent = 'Ошибка оплаты: ' + status;
             }
             depositBtn.disabled = false;
-            depositBtn.textContent = "⭐ Пополнить";
+            depositBtn.textContent = 'Пополнить';
           });
         } else {
-          alert("Ошибка создания счета: " + (data.error || "неизвестно"));
+          alert('Ошибка создания счета: ' + (data.error || 'неизвестно'));
           depositBtn.disabled = false;
-          depositBtn.textContent = "⭐ Пополнить";
+          depositBtn.textContent = 'Пополнить';
         }
       } catch (err) {
         console.error(err);
-        alert("Не удалось создать счет");
+        alert('Не удалось создать счет');
         depositBtn.disabled = false;
-        depositBtn.textContent = "⭐ Пополнить";
+        depositBtn.textContent = 'Пополнить';
       }
     });
   });
 
-  button.addEventListener("click", openCase);
+  // ========== АДМИН-ПАНЕЛЬ ==========
+  const adminPanel = document.getElementById('adminPanel');
+  const adminCloseBtn = document.getElementById('adminCloseBtn');
+  const adminTargetId = document.getElementById('adminTargetId');
+  const adminAmount = document.getElementById('adminAmount');
+  const adminGiveBtn = document.getElementById('adminGiveBtn');
+  const adminUsersList = document.getElementById('adminUsersList');
+  const profileAdminBtn = document.getElementById('profileAdminBtn');
 
- // ========== АДМИН-ЛОГИКА ==========
-const adminPanel = document.getElementById('adminPanel');
-const adminCloseBtn = document.getElementById('adminCloseBtn');
-const adminTargetId = document.getElementById('adminTargetId');
-const adminAmount = document.getElementById('adminAmount');
-const adminGiveBtn = document.getElementById('adminGiveBtn');
-const adminUsersList = document.getElementById('adminUsersList');
+  if (profileAdminBtn) {
+    profileAdminBtn.addEventListener('click', () => {
+      adminPanel.style.display = 'block';
+      loadAdminUsers();
+    });
+  }
 
-// Открытие админки: тройной клик по заголовку
-document.querySelector('h1').addEventListener('dblclick', () => {
-    if (!tg.initData) return alert('Откройте через Telegram');
-    adminPanel.style.display = 'block';
-    loadAdminUsers();
-});
-
-adminCloseBtn.addEventListener('click', () => {
+  adminCloseBtn.addEventListener('click', () => {
     adminPanel.style.display = 'none';
-});
+  });
 
-async function loadAdminUsers() {
+  async function loadAdminUsers() {
     try {
-        const res = await fetch('/api/admin/users', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ initData: tg.initData })
-        });
-        const data = await res.json();
-        if (data.users) {
-            adminUsersList.innerHTML = data.users.map(u => 
-                `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
-                    ID: ${u.telegram_id} — 🪙 ${u.coins}
-                </div>`
-            ).join('');
-        }
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      if (data.users) {
+        adminUsersList.innerHTML = data.users.map(u =>
+          `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
+            ID: ${u.telegram_id} — 🪙 ${u.coins}
+          </div>`
+        ).join('');
+      }
     } catch (err) {
-        console.error('Ошибка загрузки пользователей:', err);
+      console.error('Ошибка загрузки пользователей:', err);
     }
-}
+  }
 
-adminGiveBtn.addEventListener('click', async () => {
+  adminGiveBtn.addEventListener('click', async () => {
     const targetId = parseInt(adminTargetId.value);
     const amount = parseInt(adminAmount.value);
     if (!targetId || !amount) return alert('Введите ID и сумму');
 
     try {
-        const res = await fetch('/api/admin/give', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ initData: tg.initData, targetId, amount })
-        });
-        const data = await res.json();
-        if (data.success) {
-            alert(`✅ Начислено ${amount} монет`);
-            loadAdminUsers(); // Обновляем список
-        } else {
-            alert('❌ ' + (data.error || 'Ошибка'));
-        }
+      const res = await fetch('/api/admin/give', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData, targetId, amount })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`✅ Начислено ${amount} монет`);
+        loadAdminUsers();
+      } else {
+        alert('❌ ' + (data.error || 'Ошибка'));
+      }
     } catch (err) {
-        alert('Ошибка соединения');
+      alert('Ошибка соединения');
     }
-});
- 
-  // Стартовая загрузка
+  });
+
+  // ========== СТАРТ ==========
   if (tg.initData) {
     loadBalance();
   } else {
     updateCoins(100);
   }
-
-// --- ЕЖЕДНЕВНЫЙ КЕЙС (рулетка) ---
-const dailyBtn = document.getElementById('dailyBtn');
-
-dailyBtn.addEventListener('click', async () => {
-    if (!tg.initData) {
-        alert("Откройте через Telegram");
-        return;
-    }
-    dailyBtn.disabled = true;
-    dailyBtn.textContent = "Крутим...";
-
-    try {
-        const res = await fetch('/api/daily', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ initData: tg.initData })
-        });
-        const data = await res.json();
-
-        if (data.error) {
-            alert(data.remainingHours ? `⏳ Кейс будет доступен через ${data.remainingHours} ч.` : "❌ " + data.error);
-            dailyBtn.disabled = false;
-            dailyBtn.textContent = "🎁 Ежедневный кейс";
-            return;
-        }
-
-        const winner = data.winner;
-        const winningIndex = fillReel(winner);
-        reel.style.transition = "none";
-        reel.style.transform = "translateX(0)";
-        void reel.offsetWidth;
-
-        const item = reel.children[winningIndex];
-        const roulette = reel.parentElement;
-        const targetX = roulette.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
-        reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
-        reel.style.transform = "translateX(" + targetX + "px)";
-
-        setTimeout(() => {
-            updateCoins(data.newBalance);
-            resultElement.textContent = `🎁 Ежедневный кейс: ${winner.icon} ${winner.name}!`;
-            dailyBtn.disabled = false;
-            dailyBtn.textContent = "🎁 Ежедневный кейс";
-        }, 5100);
-    } catch (err) {
-        console.error(err);
-        alert("Ошибка соединения");
-        dailyBtn.disabled = false;
-        dailyBtn.textContent = "🎁 Ежедневный кейс";
-    }
-});
-
-// --- КРАСНЫЙ КЕЙС ---
-const openRedButton = document.getElementById('openRedButton');
-
-async function openRedCase() {
-    if (coins < 15) {
-        resultElement.textContent = "Не хватает монет на красный кейс!";
-        return;
-    }
-    openRedButton.disabled = true;
-    resultElement.textContent = "Красный кейс крутится...";
-    caseBox.classList.remove("opened");
-    caseBox.classList.add("opening");
-
-    let winner, newBalance;
-    if (!tg.initData) {
-        const roll = Math.random() * 100;
-        let total = 0;
-        winner = redRewards[0];
-        for (const r of redRewards) { total += r.chance; if (roll < total) { winner = r; break; } }
-        newBalance = coins - 15 + winner.value;
-    } else {
-        try {
-            const res = await fetch('/api/open-red-case', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ initData: tg.initData })
-            });
-            const data = await res.json();
-            if (data.error) throw new Error(data.error);
-            winner = data.winner;
-            newBalance = data.newBalance;
-        } catch (err) {
-            console.error(err);
-            resultElement.textContent = "Ошибка сервера. Попробуйте позже.";
-            openRedButton.disabled = false;
-            caseBox.classList.remove("opening");
-            return;
-        }
-    }
-
-    const winningIndex = fillReel(winner);
-    reel.style.transition = "none";
-    reel.style.transform = "translateX(0)";
-    void reel.offsetWidth;
-    const item = reel.children[winningIndex];
-    const roulette = reel.parentElement;
-    const targetX = roulette.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
-    reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
-    reel.style.transform = "translateX(" + targetX + "px)";
-
-    setTimeout(() => {
-        caseBox.classList.remove("opening");
-        caseBox.classList.add("opened");
-        updateCoins(newBalance);
-        resultElement.textContent = `🔴 Выпало: ${winner.name} — +${winner.value} монет!`;
-        openRedButton.disabled = false;
-    }, 5100);
-}
-
- openRedButton.addEventListener("click", openRedCase);
-
- // Переключение вкладок
-document.querySelectorAll('.nav-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
-    document.getElementById(btn.dataset.tab).style.display = 'block';
-  });
-});
-
-// Профиль
-const profileCoins = document.getElementById('profile-coins');
-const profileId = document.getElementById('profile-id');
-if (tg.initData) {
-  try {
-    const user = JSON.parse(new URLSearchParams(tg.initData).get('user'));
-    profileId.textContent = user.id;
-    if (user.id === 1622322912) {
-      document.getElementById('profileAdminBtn').style.display = 'inline-block';
-    }
-  } catch(e) {}
-}
- 
 </script>
 </body>
 </html>
