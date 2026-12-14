@@ -329,6 +329,48 @@ app.post('/api/daily-status', async (req, res) => {
     }
 });
 
+// Мини-игра Апгрейд
+app.post('/api/upgrade', async (req, res) => {
+    const { initData, bet, chance } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    if (!bet || bet < 1 || !chance || chance < 1 || chance > 95) {
+        return res.status(400).json({ error: 'Неверные параметры' });
+    }
+
+    // Множитель по формуле: (100 / chance) * 0.95 (маржа 5%)
+    const multiplier = Math.floor((100 / chance) * 0.95 * 100) / 100;
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < bet) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        // Определяем выигрыш
+        const roll = Math.random() * 100;
+        const win = roll < chance;
+        const newCoins = win ? currentCoins + bet * (multiplier - 1) : currentCoins - bet;
+
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [Math.round(newCoins), userId]);
+        await client.query('COMMIT');
+
+        res.json({ win, roll, multiplier, newBalance: Math.round(newCoins) });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в /api/upgrade:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`
