@@ -1119,23 +1119,7 @@ upgradeBtn.addEventListener('click', async () => {
     upgradeBtn.disabled = false;
   }
 });
-    // Анимация стрелки
-    const targetAngle = data.roll * 3.6;
-    upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${targetAngle}deg)`;
-
-    setTimeout(() => {
-      updateCoins(data.newBalance);
-      upgradeResult.textContent = data.win 
-        ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
-        : `❌ Проигрыш -${bet} монет`;
-      upgradeBtn.disabled = false;
-    }, 1500); // ускорено
-  } catch (err) {
-    upgradeResult.textContent = 'Ошибка соединения';
-    upgradeBtn.disabled = false;
-  }
-});
- 
+  
 </script>
 </body>
 </html>
