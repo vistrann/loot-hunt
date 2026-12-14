@@ -387,6 +387,27 @@
     </div>
   </div>
 
+ <!-- Админ-панель -->
+<div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
+  <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
+    <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
+    
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
+      <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+      <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+      <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
+      <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
+    </div>
+
+    <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
+  </div>
+</div>
+ 
 <script>
   const COST = 5;
 
@@ -590,6 +611,68 @@
 
   button.addEventListener("click", openCase);
 
+ // ========== АДМИН-ЛОГИКА ==========
+const adminPanel = document.getElementById('adminPanel');
+const adminCloseBtn = document.getElementById('adminCloseBtn');
+const adminTargetId = document.getElementById('adminTargetId');
+const adminAmount = document.getElementById('adminAmount');
+const adminGiveBtn = document.getElementById('adminGiveBtn');
+const adminUsersList = document.getElementById('adminUsersList');
+
+// Открытие админки: тройной клик по заголовку
+document.querySelector('h1').addEventListener('dblclick', () => {
+    if (!tg.initData) return alert('Откройте через Telegram');
+    adminPanel.style.display = 'block';
+    loadAdminUsers();
+});
+
+adminCloseBtn.addEventListener('click', () => {
+    adminPanel.style.display = 'none';
+});
+
+async function loadAdminUsers() {
+    try {
+        const res = await fetch('/api/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg.initData })
+        });
+        const data = await res.json();
+        if (data.users) {
+            adminUsersList.innerHTML = data.users.map(u => 
+                `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
+                    ID: ${u.telegram_id} — 🪙 ${u.coins}
+                </div>`
+            ).join('');
+        }
+    } catch (err) {
+        console.error('Ошибка загрузки пользователей:', err);
+    }
+}
+
+adminGiveBtn.addEventListener('click', async () => {
+    const targetId = parseInt(adminTargetId.value);
+    const amount = parseInt(adminAmount.value);
+    if (!targetId || !amount) return alert('Введите ID и сумму');
+
+    try {
+        const res = await fetch('/api/admin/give', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg.initData, targetId, amount })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert(`✅ Начислено ${amount} монет`);
+            loadAdminUsers(); // Обновляем список
+        } else {
+            alert('❌ ' + (data.error || 'Ошибка'));
+        }
+    } catch (err) {
+        alert('Ошибка соединения');
+    }
+});
+ 
   // Стартовая загрузка
   if (tg.initData) {
     loadBalance();
