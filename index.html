@@ -270,6 +270,11 @@
     border-bottom: 3px solid #ffc83d;
     box-shadow: inset 0 0 15px #ffbb2430;
   }
+ .item.mythic {
+    border-bottom: 3px solid #ff00ff;
+    box-shadow: inset 0 0 20px #ff00ff66;
+    background: linear-gradient(145deg, #3a1a4a, #1a0a2a);
+}
 
   .controls {
     display: flex;
@@ -359,7 +364,8 @@
       <button id="openButton">ОТКРЫТЬ КЕЙС</button>
       <button id="depositBtn" style="background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff; border: 1px solid #88ccff; box-shadow: 0 5px 0 #114488, 0 10px 24px #2277dd33;">⭐ Пополнить</button>
      <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border: 1px solid #88ee88; box-shadow: 0 5px 0 #115511, 0 10px 24px #33aa5533;">🎁 Ежедневный кейс</button>
-      <span class="price">Цена: 5 монет</span>
+     <button id="openRedButton" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border: 1px solid #ff9999; box-shadow: 0 5px 0 #880000, 0 10px 24px #ff000033;">🔴 КРАСНЫЙ КЕЙС</button>
+     <span class="price">Цена: 5 монет</span>
     </div>
 
     <p class="result" id="result">Нажми кнопку, чтобы открыть кейс</p>
@@ -441,6 +447,27 @@
   { name: "Радуга", value: 50, chance: 0.5, icon: "🌈", rarity: "legendary" },
   { name: "Манго", value: 50, chance: 0.25, icon: "🥭", rarity: "legendary" },
   { name: "Диско шар", value: 50, chance: 0.25, icon: "🪩", rarity: "legendary" }
+];
+ const redRewards = [
+  { name: "Хлопушка", value: 5, chance: 15, icon: "🎉", rarity: "rare" },
+  { name: "Алмаз", value: 5, chance: 10, icon: "💎", rarity: "rare" },
+  { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
+  { name: "Розовое сердце", value: 5, chance: 10, icon: "💗", rarity: "rare" },
+  { name: "Цыпа", value: 5, chance: 8, icon: "🐤", rarity: "rare" },
+  { name: "Трехлистный клевер", value: 5, chance: 7, icon: "🍀", rarity: "rare" },
+  { name: "Шар гаданий", value: 15, chance: 6, icon: "🔮", rarity: "epic" },
+  { name: "Огонёк", value: 15, chance: 5, icon: "🔥", rarity: "epic" },
+  { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "💜", rarity: "epic" },
+  { name: "Перец", value: 15, chance: 5, icon: "🌶️", rarity: "epic" },
+  { name: "Роза", value: 15, chance: 5, icon: "🌹", rarity: "epic" },
+  { name: "Помидор", value: 15, chance: 4, icon: "🍅", rarity: "epic" },
+  { name: "Снежинка", value: 50, chance: 3, icon: "❄️", rarity: "legendary" },
+  { name: "Синее сердце", value: 50, chance: 2, icon: "💙", rarity: "legendary" },
+  { name: "Огненное сердце", value: 50, chance: 1.5, icon: "❤️‍🔥", rarity: "legendary" },
+  { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
+  { name: "Комета", value: 50, chance: 1, icon: "☄️", rarity: "legendary" },
+  { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "🍀", rarity: "mythic" },
+  { name: "Клубника", value: 100, chance: 1, icon: "🍓", rarity: "mythic" }
 ];
 
   const coinsElement = document.getElementById("coins");
@@ -705,7 +732,7 @@ adminGiveBtn.addEventListener('click', async () => {
     updateCoins(100);
   }
 
- // --- ЕЖЕДНЕВНЫЙ КЕЙС ---
+// --- ЕЖЕДНЕВНЫЙ КЕЙС (рулетка) ---
 const dailyBtn = document.getElementById('dailyBtn');
 
 dailyBtn.addEventListener('click', async () => {
@@ -713,9 +740,8 @@ dailyBtn.addEventListener('click', async () => {
         alert("Откройте через Telegram");
         return;
     }
-
     dailyBtn.disabled = true;
-    dailyBtn.textContent = "Открываем...";
+    dailyBtn.textContent = "Крутим...";
 
     try {
         const res = await fetch('/api/daily', {
@@ -726,29 +752,98 @@ dailyBtn.addEventListener('click', async () => {
         const data = await res.json();
 
         if (data.error) {
-            if (data.remainingHours) {
-                alert(`⏳ Кейс будет доступен через ${data.remainingHours} ч.`);
-            } else {
-                alert("❌ " + data.error);
-            }
-        } else {
-            // Показываем результат
-            const winner = data.winner;
-            if (winner.value === 0) {
-                resultElement.textContent = "💨 Пусто! В следующий раз повезёт.";
-            } else {
-                resultElement.textContent = `${winner.icon} Выпало: ${winner.name}!`;
-            }
-            updateCoins(data.newBalance);
+            alert(data.remainingHours ? `⏳ Кейс будет доступен через ${data.remainingHours} ч.` : "❌ " + data.error);
+            dailyBtn.disabled = false;
+            dailyBtn.textContent = "🎁 Ежедневный кейс";
+            return;
         }
+
+        const winner = data.winner;
+        const winningIndex = fillReel(winner);
+        reel.style.transition = "none";
+        reel.style.transform = "translateX(0)";
+        void reel.offsetWidth;
+
+        const item = reel.children[winningIndex];
+        const roulette = reel.parentElement;
+        const targetX = roulette.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+        reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
+        reel.style.transform = "translateX(" + targetX + "px)";
+
+        setTimeout(() => {
+            updateCoins(data.newBalance);
+            resultElement.textContent = `🎁 Ежедневный кейс: ${winner.icon} ${winner.name}!`;
+            dailyBtn.disabled = false;
+            dailyBtn.textContent = "🎁 Ежедневный кейс";
+        }, 5100);
     } catch (err) {
         console.error(err);
         alert("Ошибка соединения");
-    } finally {
         dailyBtn.disabled = false;
         dailyBtn.textContent = "🎁 Ежедневный кейс";
     }
 });
+
+// --- КРАСНЫЙ КЕЙС ---
+const openRedButton = document.getElementById('openRedButton');
+
+async function openRedCase() {
+    if (coins < 15) {
+        resultElement.textContent = "Не хватает монет на красный кейс!";
+        return;
+    }
+    openRedButton.disabled = true;
+    resultElement.textContent = "Красный кейс крутится...";
+    caseBox.classList.remove("opened");
+    caseBox.classList.add("opening");
+
+    let winner, newBalance;
+    if (!tg.initData) {
+        const roll = Math.random() * 100;
+        let total = 0;
+        winner = redRewards[0];
+        for (const r of redRewards) { total += r.chance; if (roll < total) { winner = r; break; } }
+        newBalance = coins - 15 + winner.value;
+    } else {
+        try {
+            const res = await fetch('/api/open-red-case', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ initData: tg.initData })
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            winner = data.winner;
+            newBalance = data.newBalance;
+        } catch (err) {
+            console.error(err);
+            resultElement.textContent = "Ошибка сервера. Попробуйте позже.";
+            openRedButton.disabled = false;
+            caseBox.classList.remove("opening");
+            return;
+        }
+    }
+
+    const winningIndex = fillReel(winner);
+    reel.style.transition = "none";
+    reel.style.transform = "translateX(0)";
+    void reel.offsetWidth;
+    const item = reel.children[winningIndex];
+    const roulette = reel.parentElement;
+    const targetX = roulette.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+    reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
+    reel.style.transform = "translateX(" + targetX + "px)";
+
+    setTimeout(() => {
+        caseBox.classList.remove("opening");
+        caseBox.classList.add("opened");
+        updateCoins(newBalance);
+        resultElement.textContent = `🔴 Выпало: ${winner.name} — +${winner.value} монет!`;
+        openRedButton.disabled = false;
+    }, 5100);
+}
+
+openRedButton.addE
  
 </script>
 </body>
