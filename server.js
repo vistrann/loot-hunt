@@ -75,7 +75,7 @@ app.post('/api/open-case', async (req, res) => {
     const userId = getUserIdFromInitData(initData);
     if (!userId) return res.status(401).json({ error: 'Неверные данные Telegram' });
 
-    const COST = 10;
+    const COST = 5;
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
