@@ -335,6 +335,27 @@
   }
 
   .odds strong { color: #f3f5ff; }
+ 
+ .case-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.case-card {
+  padding: 15px;
+  border-radius: 16px;
+  border: 1px solid #ffffff22;
+  background: #11182b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.case-card.blue { border-color: #348cff; box-shadow: inset 0 0 20px #348cff33; }
+.case-card.red { border-color: #ff5555; box-shadow: inset 0 0 20px #ff555533; }
+.case-card h3 { margin: 0 0 10px; font-size: 18px; }
+.case-card .price { margin-bottom: 10px; font-size: 13px; }
+ 
 </style>
 </head>
 
@@ -360,13 +381,23 @@
       <div class="reel" id="reel"></div>
     </div>
 
-    <div class="controls">
-      <button id="openButton">ОТКРЫТЬ КЕЙС</button>
-      <button id="depositBtn" style="background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff; border: 1px solid #88ccff; box-shadow: 0 5px 0 #114488, 0 10px 24px #2277dd33;">⭐ Пополнить</button>
-     <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border: 1px solid #88ee88; box-shadow: 0 5px 0 #115511, 0 10px 24px #33aa5533;">🎁 Ежедневный кейс</button>
-     <button id="openRedButton" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border: 1px solid #ff9999; box-shadow: 0 5px 0 #880000, 0 10px 24px #ff000033;">🔴 КРАСНЫЙ КЕЙС</button>
-     <span class="price">Цена: 5 монет</span>
-    </div>
+   <div class="case-grid">
+  <div class="case-card blue">
+    <h3>Синий кейс</h3>
+    <span class="price">Цена: 5 монет</span>
+    <button id="openButton">ОТКРЫТЬ</button>
+  </div>
+  <div class="case-card red">
+    <h3>Красный кейс</h3>
+    <span class="price">Цена: 15 монет</span>
+    <button id="openRedButton" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
+  </div>
+</div>
+
+<div class="controls" style="margin-top: 10px;">
+  <button id="depositBtn" style="background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff; border: 1px solid #88ccff;">⭐ Пополнить</button>
+  <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border: 1px solid #88ee88;">🎁 Ежедневный кейс</button>
+</div>
 
     <p class="result" id="result">Нажми кнопку, чтобы открыть кейс</p>
 
