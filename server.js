@@ -312,6 +312,23 @@ app.post('/api/open-red-case', async (req, res) => {
     } finally { client.release(); }
 });
 
+// Проверка времени последнего ежедневного кейса
+app.post('/api/daily-status', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    try {
+        const result = await pool.query('SELECT last_bonus FROM users WHERE telegram_id = $1', [userId]);
+        const lastBonus = result.rows[0]?.last_bonus || null;
+        res.json({ last_bonus: lastBonus });
+    } catch (err) {
+        console.error('Ошибка в /api/daily-status:', err);
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`
