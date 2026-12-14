@@ -573,6 +573,166 @@ document.querySelectorAll('.buy-btn').forEach(btn => {
     const amount = parseInt(e.target.getAttribute('data-amount'));
     depositModal.style.display = 'none';
     
+// Инициализация Telegram WebApp
+const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
+tg.expand();
+
+const coinsElement = document.getElementById("coins");
+const reel = document.getElementById("reel");
+const resultElement = document.getElementById("result");
+const button = document.getElementById("openButton");
+const caseBox = document.getElementById("caseBox");
+
+// Добавляем кнопку пополнения
+const depositBtn = document.createElement('button');
+depositBtn.textContent = '⭐ Пополнить';
+depositBtn.style.marginLeft = '10px';
+depositBtn.style.background = 'linear-gradient(180deg, #55aaff, #2277dd)';
+depositBtn.style.color = '#fff';
+depositBtn.style.border = '1px solid #88ccff';
+depositBtn.style.boxShadow = '0 5px 0 #114488, 0 10px 24px #2277dd33';
+document.querySelector('.controls').appendChild(depositBtn);
+
+let coins = 100;
+
+function updateCoins(newBalance) {
+  coins = newBalance;
+  coinsElement.textContent = coins;
+}
+
+async function loadBalance() {
+  if (!tg.initData) return;
+  try {
+    const res = await fetch('/api/me', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+    const data = await res.json();
+    if (data.coins !== undefined) updateCoins(data.coins);
+  } catch (err) {
+    console.error('Ошибка загрузки баланса:', err);
+  }
+}
+
+function chooseReward() {
+  const roll = Math.random() * 100;
+  let total = 0;
+  for (const reward of rewards) {
+    total += reward.chance;
+    if (roll < total) return reward;
+  }
+  return rewards[0];
+}
+
+function makeItem(reward) {
+  const item = document.createElement("div");
+  item.className = "item " + reward.rarity;
+  item.innerHTML =
+    '<span class="icon">' + reward.icon + '</span>' +
+    '<span>' + reward.name + '</span>' +
+    '<span>+' + reward.value + ' 🪙</span>';
+  return item;
+}
+
+function fillReel(winner) {
+  reel.innerHTML = "";
+  const winningIndex = 25;
+  for (let i = 0; i < 38; i++) {
+    if (i === winningIndex) {
+      reel.appendChild(makeItem(winner));
+    } else {
+      reel.appendChild(makeItem(rewards[Math.floor(Math.random() * rewards.length)]));
+    }
+  }
+  return winningIndex;
+}
+
+async function openCase() {
+  if (coins < COST) {
+    resultElement.textContent = "Не хватает монет на кейс!";
+    return;
+  }
+
+  button.disabled = true;
+  resultElement.textContent = "Кейс крутится...";
+  caseBox.classList.remove("opened");
+  caseBox.classList.add("opening");
+
+  let winner;
+  let newBalance;
+
+  if (!tg.initData) {
+    winner = chooseReward();
+    newBalance = coins - COST + winner.value;
+  } else {
+    try {
+      const res = await fetch('/api/open-case', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      
+      if (data.error) {
+        console.error("Сервер сказал:", data.error);
+        winner = chooseReward();
+        newBalance = coins - COST + winner.value;
+      } else {
+        winner = data.winner;
+        newBalance = data.newBalance;
+      }
+    } catch (err) {
+      console.error("Ошибка сети:", err);
+      winner = chooseReward();
+      newBalance = coins - COST + winner.value;
+    }
+  }
+
+  const winningIndex = fillReel(winner);
+  
+  reel.style.transition = "none";
+  reel.style.transform = "translateX(0)";
+  void reel.offsetWidth;
+
+  const item = reel.children[winningIndex];
+  const roulette = reel.parentElement;
+  const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+  const targetX = roulette.clientWidth / 2 - itemCenter;
+
+  reel.style.transition = "transform 5s cubic-bezier(.08,.72,.12,1)";
+  reel.style.transform = "translateX(" + targetX + "px)";
+
+  setTimeout(function() {
+    caseBox.classList.remove("opening");
+    caseBox.classList.add("opened");
+    updateCoins(newBalance);
+    resultElement.textContent = "Выпало: " + winner.name + " — +" + winner.value + " монет!";
+    button.disabled = false;
+  }, 5100);
+}
+
+// Логика модального окна пополнения
+const depositModal = document.getElementById('depositModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
+
+depositBtn.addEventListener('click', () => {
+  if (!tg.initData) {
+    alert("Ошибка: Откройте приложение через кнопку меню бота.");
+    return;
+  }
+  depositModal.style.display = 'flex';
+});
+
+closeModalBtn.addEventListener('click', () => {
+  depositModal.style.display = 'none';
+});
+
+document.querySelectorAll('.buy-btn').forEach(btn => {
+  btn.addEventListener('click', async (e) => {
+    const amount = parseInt(e.target.getAttribute('data-amount'));
+    depositModal.style.display = 'none';
+    
     depositBtn.disabled = true;
     depositBtn.textContent = "Загрузка...";
 
@@ -611,22 +771,13 @@ document.querySelectorAll('.buy-btn').forEach(btn => {
   });
 });
 
-// Запуск кнопки кейса
 button.addEventListener("click", openCase);
 
-// Стартовая загрузка
-// Стартовая загрузка
+// Просто загружаем баланс, если мы в Телеграме
 if (tg.initData) {
   loadBalance();
 } else {
-  // Если мы не в Telegram — блокируем кнопки и показываем сообщение
-  button.disabled = true;
-  depositBtn.disabled = true;
-  button.textContent = "Откройте через бота";
-  depositBtn.textContent = "Откройте через бота";
-  resultElement.textContent = "Пожалуйста, зайдите в игру через кнопку меню в боте.";
-  updateCoins(0); // Показываем 0, чтобы не было соблазна крутить
-  console.log("Вы не в Telegram. Игра заблокирована.");
+  updateCoins(100);
 }
 </script>
  <script src="https://telegram.org/js/telegram-web-app.js">
