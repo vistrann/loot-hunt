@@ -1096,15 +1096,22 @@ upgradeBtn.addEventListener('click', async () => {
     }
 
     // Добавляем 3 полных оборота + целевой угол
-    const baseAngle = data.roll * 3.6; // 0..360
-    const extraTurns = 3 * 360;        // 3 полных оборота
-    
-    // Убеждаемся, что новый угол всегда больше предыдущего (иначе стрелка пойдёт назад)
-    let newAngle = currentArrowAngle + extraTurns + baseAngle;
-    if (newAngle <= currentArrowAngle) newAngle += 360;
-    
-    currentArrowAngle = newAngle;
+    // Определяем угол стрелки так, чтобы он соответствовал результату
+let baseAngle;
+if (data.win) {
+  // Выигрыш — стрелка в зелёной зоне (0..chance% от 360°)
+  baseAngle = Math.random() * (chance / 100) * 360;
+} else {
+  // Проигрыш — стрелка в синей зоне (от chance% до 100%)
+  baseAngle = (chance / 100) * 360 + Math.random() * ((100 - chance) / 100) * 360;
+}
 
+// Добавляем 3 полных оборота
+const extraTurns = 3 * 360;
+let newAngle = currentArrowAngle + extraTurns + baseAngle;
+if (newAngle <= currentArrowAngle) newAngle += 360;
+currentArrowAngle = newAngle;
+   
     upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
 
     setTimeout(() => {
