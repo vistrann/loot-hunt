@@ -193,6 +193,83 @@ app.post('/api/admin/give', async (req, res) => {
     }
 });
 
+// Ежедневный кейс
+app.post('/api/daily', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        
+        // Получаем юзера и время последнего бонуса
+        let result = await client.query(
+            'SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE',
+            [userId]
+        );
+        
+        // Если юзера еще нет — создаем
+        if (result.rows.length === 0) {
+            await client.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [userId]);
+            result = await client.query(
+                'SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE',
+                [userId]
+            );
+        }
+
+        const lastBonus = result.rows[0].last_bonus;
+        const now = new Date();
+
+        // Проверка 24 часов
+        if (lastBonus) {
+            const diffHours = (now - new Date(lastBonus)) / (1000 * 60 * 60);
+            if (diffHours < 24) {
+                await client.query('ROLLBACK');
+                const remaining = 24 - diffHours;
+                return res.status(400).json({ 
+                    error: 'Кейс еще не готов', 
+                    remainingHours: remaining.toFixed(1) 
+                });
+            }
+        }
+
+        // Выбираем приз (шансы в сумме 100)
+        const dailyRewards = [
+            { name: "Пусто", value: 0, chance: 25, icon: "💨" },
+            { name: "1 монета", value: 1, chance: 50, icon: "🪙" },
+            { name: "10 монет", value: 10, chance: 20, icon: "💰" },
+            { name: "50 монет", value: 50, chance: 5, icon: "💎" }
+        ];
+
+        const roll = Math.random() * 100;
+        let total = 0;
+        let winner = dailyRewards[0];
+        for (const reward of dailyRewards) {
+            total += reward.chance;
+            if (roll < total) { winner = reward; break; }
+        }
+
+        // Начисляем монеты и обновляем время
+        const newCoins = result.rows[0].coins + winner.value;
+        await client.query(
+            'UPDATE users SET coins = $1, last_bonus = $2 WHERE telegram_id = $3',
+            [newCoins, now, userId]
+        );
+        await client.query('COMMIT');
+
+        res.json({ winner, newBalance: newCoins });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в /api/daily:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally {
+        client.release();
+    }
+});
+
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`CREATE TABLE IF NOT EXISTS users (telegram_id BIGINT PRIMARY KEY, coins INTEGER DEFAULT 100);`);
@@ -203,3 +280,13 @@ app.listen(port, '0.0.0.0', async () => {
         await setWebhook(`https://${railwayUrl}`);
     }
 });
+
+await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+        telegram_id BIGINT PRIMARY KEY, 
+        coins INTEGER DEFAULT 100,
+        last_bonus TIMESTAMP
+    );
+`);
+// На случай, если таблица уже была создана без колонки last_bonus:
+await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_bonus TIMESTAMP;`);
