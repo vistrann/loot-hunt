@@ -471,18 +471,14 @@
   <h2>🎰 Апгрейд</h2>
 
   <div style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
-    <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: #1b2440; box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11;">
-      <svg width="260" height="260" viewBox="0 0 260 260" style="position: absolute; top: 0; left: 0; border-radius: 50%;">
-        <circle cx="130" cy="130" r="120" fill="none" stroke="#2a375e" stroke-width="20"/>
-        <circle id="upgradeWinArc" cx="130" cy="130" r="120" fill="none" stroke="#44cc44" stroke-width="20" stroke-dasharray="0 754" transform="rotate(-90 130 130)"/>
-      </svg>
-      <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
-        <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
-      </div>
-      <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
-      <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
-    </div>
-
+    <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: conic-gradient(#44cc44 0% var(--chance), #2a375e var(--chance) 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
+  <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
+    <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
+  </div>
+  <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
+  <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
+</div>
+   
     <label style="color: #b9c4df; font-size: 14px;">Шанс выигрыша:</label>
     <input id="upgradeChance" type="range" min="5" max="95" value="50" style="width: 100%; margin: 10px 0;">
     <span id="upgradeChanceLabel" style="color: #ffe28a; font-weight: bold;">50% (x1.9)</span>
@@ -1071,7 +1067,6 @@ const upgradeBet = document.getElementById('upgradeBet');
 const upgradeBtn = document.getElementById('upgradeBtn');
 const upgradeResult = document.getElementById('upgradeResult');
 const upgradeArrow = document.getElementById('upgradeArrow');
-const upgradeWinArc = document.getElementById('upgradeWinArc');
 const upgradeCenterText = document.getElementById('upgradeCenterText');
 
 function updateUpgradeChance() {
@@ -1079,11 +1074,9 @@ function updateUpgradeChance() {
   const mult = (100 / c * 0.95).toFixed(2);
   upgradeChanceLabel.textContent = `${c}% (x${mult})`;
   upgradeCenterText.textContent = `${c}%`;
-  
-  // Обновляем зелёную дугу
-  const circumference = 2 * Math.PI * 120;
-  upgradeWinArc.setAttribute('stroke-dasharray', `${circumference * c / 100} ${circumference}`);
+  document.getElementById('upgradeCircle').style.setProperty('--chance', c + '%');
 }
+ 
 upgradeChance.addEventListener('input', updateUpgradeChance);
 updateUpgradeChance();
 
