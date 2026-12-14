@@ -1129,14 +1129,14 @@ currentArrowAngle = newAngle;
    
     upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
 
-    setTimeout(() => {
-      updateCoins(data.newBalance);
-      upgradeResult.textContent = data.win 
-       if (data.win) launchConfetti();
-        ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
-        : `❌ Проигрыш -${bet} монет`;
-      upgradeBtn.disabled = false;
-    }, 1500);
+  setTimeout(() => {
+  updateCoins(data.newBalance);
+  upgradeResult.textContent = data.win 
+    ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
+    : `❌ Проигрыш -${bet} монет`;
+  if (data.win) launchConfetti();
+  upgradeBtn.disabled = false;
+}, 1500);
   } catch (err) {
     upgradeResult.textContent = 'Ошибка соединения';
     upgradeBtn.disabled = false;
