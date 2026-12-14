@@ -117,6 +117,58 @@ app.post('/api/open-case', async (req, res) => {
     }
 });
 
+// ========== АДМИН-API ==========
+
+// Список всех пользователей (только для админа)
+app.post('/api/admin/users', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    // ⚠️ ЗАМЕНИТЕ НА ВАШ ID
+    const ADMIN_ID = 1622322912;
+    if (userId !== ADMIN_ID) return res.status(403).json({ error: 'Доступ запрещён' });
+
+    try {
+        const result = await pool.query('SELECT telegram_id, coins FROM users ORDER BY coins DESC');
+        res.json({ users: result.rows });
+    } catch (err) {
+        console.error('Ошибка в /api/admin/users:', err);
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
+// Выдать/списать монеты
+app.post('/api/admin/give', async (req, res) => {
+    const { initData, targetId, amount } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const ADMIN_ID = 1622322912; // ⚠️ ЗАМЕНИТЕ НА ВАШ ID
+    if (userId !== ADMIN_ID) return res.status(403).json({ error: 'Доступ запрещён' });
+
+    if (!targetId || isNaN(amount)) {
+        return res.status(400).json({ error: 'Неверные данные' });
+    }
+
+    try {
+        await pool.query(
+            `INSERT INTO users (telegram_id, coins) VALUES ($1, $2)
+             ON CONFLICT (telegram_id) 
+             DO UPDATE SET coins = users.coins + $2`,
+            [targetId, amount]
+        );
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Ошибка в /api/admin/give:', err);
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`CREATE TABLE IF NOT EXISTS users (telegram_id BIGINT PRIMARY KEY, coins INTEGER DEFAULT 100);`);
