@@ -436,7 +436,14 @@ function updateCoins(newBalance) {
 }
 
 async function loadBalance() {
-  if (!tg.initData) return;
+  if (!tg.initData) {
+    // Если данных нет, показываем ошибку и блокируем кнопки
+    resultElement.textContent = "Ошибка: Откройте игру через кнопку меню в боте!";
+    document.getElementById("openButton").disabled = true;
+    return; 
+  }
+  // ... остальной код загрузки
+}
   try {
     const res = await fetch('/api/me', {
       method: 'POST',
