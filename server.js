@@ -272,21 +272,18 @@ app.post('/api/daily', async (req, res) => {
 
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
-    await pool.query(`CREATE TABLE IF NOT EXISTS users (telegram_id BIGINT PRIMARY KEY, coins INTEGER DEFAULT 100);`);
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS users (
+            telegram_id BIGINT PRIMARY KEY,
+            coins INTEGER DEFAULT 100,
+            last_bonus TIMESTAMP
+        );
+    `);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_bonus TIMESTAMP;`);
     console.log('База данных готова');
-    
+
     const railwayUrl = process.env.RAILWAY_PUBLIC_DOMAIN;
     if (railwayUrl) {
         await setWebhook(`https://${railwayUrl}`);
     }
 });
-
-await pool.query(`
-    CREATE TABLE IF NOT EXISTS users (
-        telegram_id BIGINT PRIMARY KEY, 
-        coins INTEGER DEFAULT 100,
-        last_bonus TIMESTAMP
-    );
-`);
-// На случай, если таблица уже была создана без колонки last_bonus:
-await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_bonus TIMESTAMP;`);
