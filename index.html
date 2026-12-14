@@ -436,11 +436,7 @@ function updateCoins(newBalance) {
 }
 
 async function loadBalance() {
-  if (!tg.initData) {
-    // Если данных нет, показываем ошибку и блокируем кнопки
-    resultElement.textContent = "Ошибка: Откройте игру через кнопку меню в боте!";
-    document.getElementById("openButton").disabled = true;
-    return; 
+  if (!tg.initData) return;
   }
   // ... остальной код загрузки
 }
@@ -619,11 +615,18 @@ document.querySelectorAll('.buy-btn').forEach(btn => {
 button.addEventListener("click", openCase);
 
 // Стартовая загрузка
+// Стартовая загрузка
 if (tg.initData) {
   loadBalance();
 } else {
-  updateCoins(100);
-  console.log("Вы не в Telegram. Включен тестовый режим с 100 монетами.");
+  // Если мы не в Telegram — блокируем кнопки и показываем сообщение
+  button.disabled = true;
+  depositBtn.disabled = true;
+  button.textContent = "Откройте через бота";
+  depositBtn.textContent = "Откройте через бота";
+  resultElement.textContent = "Пожалуйста, зайдите в игру через кнопку меню в боте.";
+  updateCoins(0); // Показываем 0, чтобы не было соблазна крутить
+  console.log("Вы не в Telegram. Игра заблокирована.");
 }
 </script>
  <script src="https://telegram.org/js/telegram-web-app.js">
