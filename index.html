@@ -412,11 +412,35 @@
   const COST = 5;
 
   const rewards = [
-    { name: "Обычная", value: 2, chance: 50, icon: "🪙", rarity: "common" },
-    { name: "Редкая", value: 10, chance: 30, icon: "💎", rarity: "rare" },
-    { name: "Эпическая", value: 25, chance: 15, icon: "🔮", rarity: "epic" },
-    { name: "Легендарная", value: 100, chance: 5, icon: "👑", rarity: "legendary" }
-  ];
+  // ОБЫЧНЫЕ (всего 50%)
+  { name: "Мишка", value: 1, chance: 15, icon: "🧸", rarity: "common" },
+  { name: "Красное сердце", value: 1, chance: 15, icon: "❤️", rarity: "common" },
+  { name: "Какашка", value: 1, chance: 10, icon: "💩", rarity: "common" },
+  { name: "Пиво", value: 2, chance: 10, icon: "🍺", rarity: "common" },
+
+  // РЕДКИЕ (всего 30%)
+  { name: "Алмаз", value: 5, chance: 8, icon: "💎", rarity: "rare" },
+  { name: "Розовое сердце", value: 5, chance: 8, icon: "💗", rarity: "rare" },
+  { name: "Лотос", value: 5, chance: 7, icon: "🪷", rarity: "rare" },
+  { name: "Ловец снов", value: 5, chance: 7, icon: "🪶", rarity: "rare" },
+
+  // ЭПИЧЕСКИЕ (всего 15%)
+  { name: "Шар гаданий", value: 15, chance: 3, icon: "🔮", rarity: "epic" },
+  { name: "Роза", value: 15, chance: 2, icon: "🌹", rarity: "epic" },
+  { name: "Звезда", value: 15, chance: 2, icon: "⭐", rarity: "epic" },
+  { name: "Огонёк", value: 15, chance: 2, icon: "🔥", rarity: "epic" },
+  { name: "Суши", value: 15, chance: 2, icon: "🍣", rarity: "epic" },
+  { name: "Зелёное сердце", value: 15, chance: 2, icon: "💚", rarity: "epic" },
+  { name: "Голубое сердце", value: 15, chance: 2, icon: "🩵", rarity: "epic" },
+
+  // ЛЕГЕНДАРНЫЕ (всего 5%)
+  { name: "Корона", value: 50, chance: 1.5, icon: "👑", rarity: "legendary" },
+  { name: "Снежинка", value: 50, chance: 1.5, icon: "❄️", rarity: "legendary" },
+  { name: "Синее сердце", value: 50, chance: 1, icon: "💙", rarity: "legendary" },
+  { name: "Радуга", value: 50, chance: 0.5, icon: "🌈", rarity: "legendary" },
+  { name: "Манго", value: 50, chance: 0.25, icon: "🥭", rarity: "legendary" },
+  { name: "Диско шар", value: 50, chance: 0.25, icon: "🪩", rarity: "legendary" }
+];
 
   const coinsElement = document.getElementById("coins");
   const reel = document.getElementById("reel");
