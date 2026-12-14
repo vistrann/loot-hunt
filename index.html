@@ -455,12 +455,18 @@
     <!-- Вкладка 1: Игры (заглушка) -->
    <section id="tab-games" class="tab-content" style="display: none;">
   <h2>🎰 Апгрейд</h2>
-  
+
   <div style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
-    <div style="position: relative; width: 250px; height: 250px; margin: 0 auto 20px; border-radius: 50%; background: conic-gradient(#44cc44 0% var(--chance), #cc4444 var(--chance) 100%); --chance: 50%; box-shadow: 0 0 30px #0008;">
-      <div style="position: absolute; inset: 10px; border-radius: 50%; background: #0c1121;"></div>
-      <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 110px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 4s cubic-bezier(.2,.8,.2,1);"></div>
-      <div style="position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%);"></div>
+    <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: #1b2440; box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11;">
+      <svg width="260" height="260" viewBox="0 0 260 260" style="position: absolute; top: 0; left: 0; border-radius: 50%;">
+        <circle cx="130" cy="130" r="120" fill="none" stroke="#2a375e" stroke-width="20"/>
+        <circle id="upgradeWinArc" cx="130" cy="130" r="120" fill="none" stroke="#44cc44" stroke-width="20" stroke-dasharray="0 754" transform="rotate(-90 130 130)"/>
+      </svg>
+      <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
+        <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
+      </div>
+      <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
+      <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
     </div>
 
     <label style="color: #b9c4df; font-size: 14px;">Шанс выигрыша:</label>
@@ -1043,19 +1049,25 @@ if (tiktokTaskBtn) {
   });
 }
  
- // ========== АПГРЕЙД ==========
+// ========== АПГРЕЙД ==========
 const upgradeChance = document.getElementById('upgradeChance');
 const upgradeChanceLabel = document.getElementById('upgradeChanceLabel');
 const upgradeBet = document.getElementById('upgradeBet');
 const upgradeBtn = document.getElementById('upgradeBtn');
 const upgradeResult = document.getElementById('upgradeResult');
 const upgradeArrow = document.getElementById('upgradeArrow');
+const upgradeWinArc = document.getElementById('upgradeWinArc');
+const upgradeCenterText = document.getElementById('upgradeCenterText');
 
 function updateUpgradeChance() {
   const c = parseInt(upgradeChance.value);
   const mult = (100 / c * 0.95).toFixed(2);
   upgradeChanceLabel.textContent = `${c}% (x${mult})`;
-  document.querySelector('#tab-games > div').style.setProperty('--chance', c + '%');
+  upgradeCenterText.textContent = `${c}%`;
+  
+  // Обновляем зелёную дугу
+  const circumference = 2 * Math.PI * 120;
+  upgradeWinArc.setAttribute('stroke-dasharray', `${circumference * c / 100} ${circumference}`);
 }
 upgradeChance.addEventListener('input', updateUpgradeChance);
 updateUpgradeChance();
@@ -1082,7 +1094,7 @@ upgradeBtn.addEventListener('click', async () => {
     }
 
     // Анимация стрелки
-    const targetAngle = data.roll * 3.6; // 0..360 градусов
+    const targetAngle = data.roll * 3.6;
     upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${targetAngle}deg)`;
 
     setTimeout(() => {
@@ -1091,7 +1103,7 @@ upgradeBtn.addEventListener('click', async () => {
         ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
         : `❌ Проигрыш -${bet} монет`;
       upgradeBtn.disabled = false;
-    }, 4000);
+    }, 1500); // ускорено
   } catch (err) {
     upgradeResult.textContent = 'Ошибка соединения';
     upgradeBtn.disabled = false;
