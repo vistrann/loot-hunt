@@ -111,11 +111,6 @@ bot.onText(/\/give (\d+) (\d+)/, async (msg, match) => {
     }
 });
 // Обработчик команды /start
-bot.onText(/\/start/, async (msg) => {
-    const chatId = msg.chat.id;
-    const firstName = msg.from.first_name || 'Игрок';
-
-    // Ссыл// Обработчик команды /start
 bot.onText(/\/start(.*)/, async (msg, match) => {
     const chatId = msg.chat.id;
     const firstName = msg.from.first_name || 'Игрок';
@@ -132,6 +127,39 @@ bot.onText(/\/start(.*)/, async (msg, match) => {
         );
         return;
     }
+
+    // Обычное приветствие
+    const text = `
+🎁 <b>Добро пожаловать в «Охоту за лутом»!</b>
+
+Привет, <b>${firstName}</b>! 👋
+
+Здесь ты можешь открывать кейсы и выбивать редкие подарки:
+🧸 Обычные · 💎 Редкие · 🔮 Эпические · 👑 Легендарные
+
+Нажми кнопку ниже, чтобы начать игру!
+    `;
+
+    const options = {
+        parse_mode: 'HTML',
+        reply_markup: {
+            inline_keyboard: [
+                [
+                    {
+                        text: '🎮 Играть',
+                        web_app: { url: 'https://loot-hunt-production.up.railway.app/' }
+                    }
+                ]
+            ]
+        }
+    };
+
+    try {
+        await bot.sendMessage(chatId, text, options);
+    } catch (err) {
+        console.error('Ошибка отправки приветствия:', err);
+    }
+});
 
     // Обычное приветствие
     const text = `
