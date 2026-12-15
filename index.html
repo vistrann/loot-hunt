@@ -262,10 +262,11 @@
     width: 36px;
     height: 36px;
     object-fit: contain;
+    display: none;
   }
 
   .item .fallback {
-    display: none;
+    display: block;
     font-size: 28px;
     line-height: 1;
   }
@@ -811,7 +812,7 @@
       const item = document.createElement('div');
       item.className = 'item ' + reward.rarity;
       item.innerHTML = `
-        <img src="${iconUrl(reward.icon)}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <img src="${iconUrl(reward.icon)}" alt="" onload="this.style.display='block'; this.nextElementSibling.style.display='none';" onerror="this.style.display='none';">
         <span class="fallback">${reward.fallback || '🎁'}</span>
         <span>${reward.name}</span>
         <span>+${reward.value} 🪙</span>
@@ -824,8 +825,8 @@
   function renderOdds(rewardList) {
     caseOdds.innerHTML = rewardList.map(r => `
       <div>
-        <img src="${iconUrl(r.icon)}" style="width:20px;height:20px;vertical-align:middle;margin-right:4px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
-        <span class="fallback" style="display:none;">${r.fallback || '🎁'}</span>
+        <img src="${iconUrl(r.icon)}" style="width:20px;height:20px;vertical-align:middle;margin-right:4px;display:none;" onload="this.style.display='inline'; this.nextElementSibling.style.display='none';" onerror="this.style.display='none';">
+        <span class="fallback">${r.fallback || '🎁'}</span>
         ${r.name} — ${r.chance}%
       </div>
     `).join('');
@@ -1221,4 +1222,4 @@
   }
 </script>
 </body>
-</html>
+ </html>
