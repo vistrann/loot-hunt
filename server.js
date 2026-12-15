@@ -32,7 +32,7 @@ app.post('/api/me', async (req, res) => {
         let result = await pool.query('SELECT coins FROM users WHERE telegram_id = $1', [userId]);
         if (result.rows.length === 0) {
             await pool.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [userId]);
-            return res.json({ coins: 100 });
+            return res.json({ coins: 0 });
         }
         res.json({ coins: result.rows[0].coins });
     } catch (err) {
