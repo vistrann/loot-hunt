@@ -215,4 +215,28 @@ bot.on('photo', async (msg) => {
     }
 });
 
+// Команда /resetdaily — сброс таймера ежедневного кейса (только админ)
+bot.onText(/\/resetdaily (\d+)/, async (msg, match) => {
+    if (msg.from.id !== 1622322912) {
+        return bot.sendMessage(msg.chat.id, '❌ У вас нет прав для этой команды.');
+    }
+
+    const targetId = parseInt(match[1]);
+
+    if (isNaN(targetId)) {
+        return bot.sendMessage(msg.chat.id, '❌ Неверный формат. Используйте: /resetdaily ID');
+    }
+
+    try {
+        await pool.query(
+            'UPDATE users SET last_bonus = NULL WHERE telegram_id = $1',
+            [targetId]
+        );
+        bot.sendMessage(msg.chat.id, `✅ Таймер ежедневного кейса сброшен для ID ${targetId}`);
+    } catch (err) {
+        console.error('Ошибка при сбросе таймера:', err);
+        bot.sendMessage(msg.chat.id, '❌ Ошибка базы данных. Попробуйте позже.');
+    }
+});
+
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
