@@ -7,7 +7,6 @@ const port = process.env.PORT || 8080;
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Вспомогательная функция для получения ID
 function getUserIdFromInitData(initData) {
     try {
         const urlParams = new URLSearchParams(initData);
@@ -20,7 +19,6 @@ function getUserIdFromInitData(initData) {
     }
 }
 
-// Получить баланс
 app.post('/api/me', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -42,7 +40,6 @@ app.post('/api/me', async (req, res) => {
     }
 });
 
-// Создать счет на оплату
 app.post('/api/create-invoice', async (req, res) => {
     const { initData, coinsAmount } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -59,13 +56,11 @@ app.post('/api/create-invoice', async (req, res) => {
     }
 });
 
-// Вебхук бота
 app.post('/bot-webhook', (req, res) => {
     bot.processUpdate(req.body);
     res.sendStatus(200);
 });
 
-// Открытие синего кейса
 app.post('/api/open-case', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -77,10 +72,8 @@ app.post('/api/open-case', async (req, res) => {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
-        
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) throw new Error('Юзер не найден');
-        
         const currentCoins = result.rows[0].coins;
         if (currentCoins < COST) {
             await client.query('ROLLBACK');
@@ -118,7 +111,13 @@ app.post('/api/open-case', async (req, res) => {
             if (roll < total) { winner = reward; break; }
         }
 
-        const newCoins = currentCoins - COST + winner.value;
+        let rewardValue = winner.value;
+        if (result.rows[0].boost_coins > 0) {
+            rewardValue *= 2;
+            await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+        }
+
+        const newCoins = currentCoins - COST + rewardValue;
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
         await client.query('COMMIT');
 
@@ -127,12 +126,9 @@ app.post('/api/open-case', async (req, res) => {
         await client.query('ROLLBACK');
         console.error('Ошибка в open-case:', err);
         res.status(500).json({ error: 'Ошибка сервера' });
-    } finally {
-        client.release();
-    }
+    } finally { client.release(); }
 });
 
-// Открытие красного кейса
 app.post('/api/open-red-case', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -144,9 +140,8 @@ app.post('/api/open-red-case', async (req, res) => {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) throw new Error('Юзер не найден');
-        
         const currentCoins = result.rows[0].coins;
         if (currentCoins < COST) {
             await client.query('ROLLBACK');
@@ -183,7 +178,13 @@ app.post('/api/open-red-case', async (req, res) => {
             if (roll < total) { winner = r; break; }
         }
 
-        const newCoins = currentCoins - COST + winner.value;
+        let rewardValue = winner.value;
+        if (result.rows[0].boost_coins > 0) {
+            rewardValue *= 2;
+            await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+        }
+
+        const newCoins = currentCoins - COST + rewardValue;
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
         await client.query('COMMIT');
         res.json({ winner, newBalance: newCoins });
@@ -194,7 +195,6 @@ app.post('/api/open-red-case', async (req, res) => {
     } finally { client.release(); }
 });
 
-// Ежедневный кейс
 app.post('/api/daily', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -245,7 +245,6 @@ app.post('/api/daily', async (req, res) => {
     } finally { client.release(); }
 });
 
-// Проверка времени последнего ежедневного кейса
 app.post('/api/daily-status', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -262,7 +261,6 @@ app.post('/api/daily-status', async (req, res) => {
     }
 });
 
-// Мини-игра Апгрейд
 app.post('/api/upgrade', async (req, res) => {
     const { initData, bet, chance } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -278,7 +276,7 @@ app.post('/api/upgrade', async (req, res) => {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) throw new Error('Юзер не найден');
 
         const currentCoins = result.rows[0].coins;
@@ -289,9 +287,18 @@ app.post('/api/upgrade', async (req, res) => {
 
         const roll = Math.random() * 100;
         const win = roll < chance;
-        const newCoins = win 
-            ? currentCoins - bet + Math.round(bet * multiplier) 
-            : currentCoins - bet;
+        let newCoins;
+
+        if (win) {
+            let winAmount = Math.round(bet * multiplier);
+            if (result.rows[0].boost_coins > 0) {
+                winAmount *= 2;
+                await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+            }
+            newCoins = currentCoins - bet + winAmount;
+        } else {
+            newCoins = currentCoins - bet;
+        }
 
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [Math.round(newCoins), userId]);
         await client.query('COMMIT');
@@ -310,8 +317,6 @@ app.post('/api/upgrade', async (req, res) => {
         res.status(500).json({ error: 'Ошибка сервера' });
     } finally { client.release(); }
 });
-
-// ========== МИНЫ ==========
 
 app.post('/api/mines/start', async (req, res) => {
     const { initData, bet, mines } = req.body;
@@ -368,13 +373,18 @@ app.post('/api/mines/cashout', async (req, res) => {
 
     const totalSafe = 25 - mines;
     const multiplier = (totalSafe / (totalSafe - opened)) * 0.95;
-    const winAmount = Math.round(bet * multiplier);
+    let winAmount = Math.round(bet * multiplier);
 
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) throw new Error('Юзер не найден');
+
+        if (result.rows[0].boost_coins > 0) {
+            winAmount *= 2;
+            await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+        }
 
         const newCoins = result.rows[0].coins + winAmount;
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
@@ -387,8 +397,6 @@ app.post('/api/mines/cashout', async (req, res) => {
         res.status(500).json({ error: 'Ошибка сервера' });
     } finally { client.release(); }
 });
-
-// ========== МАГАЗИН ==========
 
 app.post('/api/shop/buy', async (req, res) => {
     const { initData, item } = req.body;
@@ -450,8 +458,6 @@ app.post('/api/shop/inventory', async (req, res) => {
         res.status(500).json({ error: 'Ошибка БД' });
     }
 });
-
-// ========== АДМИН-API ==========
 
 app.post('/api/admin/users', async (req, res) => {
     const { initData } = req.body;
