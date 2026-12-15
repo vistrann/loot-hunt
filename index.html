@@ -542,6 +542,36 @@
       </div>
     </section>
 
+    <section id="tab-shop" class="tab-content" style="display: none;">
+      <h2>🛒 Магазин</h2>
+
+      <div class="case-grid">
+        <div class="case-card" style="border-color: #ffe28a; box-shadow: inset 0 0 20px #ffe28a33;">
+          <div style="font-size: 40px;">🎰</div>
+          <h3>Буст апгрейда</h3>
+          <span class="price">+5% к шансу на 1 игру</span>
+          <span class="price" style="color: #ffe28a; font-weight: bold;">50 🪙</span>
+          <button class="shop-buy-btn" data-item="boost_upgrade">КУПИТЬ</button>
+        </div>
+        <div class="case-card" style="border-color: #ff6b6b; box-shadow: inset 0 0 20px #ff6b6b33;">
+          <div style="font-size: 40px;">🛡️</div>
+          <h3>Щит для мин</h3>
+          <span class="price">Спасает от 1 мины</span>
+          <span class="price" style="color: #ffe28a; font-weight: bold;">100 🪙</span>
+          <button class="shop-buy-btn" data-item="shield_mines" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">КУПИТЬ</button>
+        </div>
+        <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
+          <div style="font-size: 40px;">💰</div>
+          <h3>Буст монет</h3>
+          <span class="price">×2 к выигрышу</span>
+          <span class="price" style="color: #ffe28a; font-weight: bold;">200 🪙</span>
+          <button class="shop-buy-btn" data-item="boost_coins" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border-color: #88ee88;">КУПИТЬ</button>
+        </div>
+      </div>
+
+      <div id="shopInventory" style="margin-top: 20px; background: #11182b; padding: 15px; border-radius: 12px; color: #aebbd7; font-size: 13px;"></div>
+    </section>
+
     <section id="tab-profile" class="tab-content" style="display: none;">
       <h2>Профиль</h2>
       <div class="profile-info" style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
@@ -556,6 +586,7 @@
     <button class="nav-btn" data-tab="tab-games">Игры</button>
     <button class="nav-btn active" data-tab="tab-cases">Кейсы</button>
     <button class="nav-btn" data-tab="tab-tasks">Задания</button>
+    <button class="nav-btn" data-tab="tab-shop">Магазин</button>
     <button class="nav-btn" data-tab="tab-profile">Профиль</button>
   </nav>
 
@@ -642,7 +673,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно Апгрейд -->
   <div id="upgradeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
       <h2 style="color: #ffe28a;">🎰 Апгрейд</h2>
@@ -669,7 +699,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно Мины -->
   <div id="minesModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
       <h2 style="color: #ffe28a;">💣 Мины</h2>
@@ -791,6 +820,7 @@
       btn.classList.add('active');
       document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
       document.getElementById(btn.dataset.tab).style.display = 'block';
+      if (btn.dataset.tab === 'tab-shop') loadShopInventory();
     });
   });
 
@@ -1402,6 +1432,47 @@
     }
   });
 
+  // ========== МАГАЗИН ==========
+  document.querySelectorAll('.shop-buy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const item = btn.dataset.item;
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/shop/buy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: tg.initData, item })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('✅ Куплено!');
+          loadBalance();
+          loadShopInventory();
+        } else {
+          alert('❌ ' + (data.error || 'Ошибка'));
+        }
+      } catch (err) {
+        alert('Ошибка соединения');
+      }
+      btn.disabled = false;
+    });
+  });
+
+  async function loadShopInventory() {
+    try {
+      const res = await fetch('/api/shop/inventory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      const inv = document.getElementById('shopInventory');
+      if (inv) {
+        inv.innerHTML = `🎰 Бустов апгрейда: <b>${data.boost_upgrade || 0}</b> · 🛡️ Щитов: <b>${data.shield_mines || 0}</b> · 💰 Бустов монет: <b>${data.boost_coins || 0}</b>`;
+      }
+    } catch (err) {}
+  }
+
   // ========== КОНФЕТТИ ==========
   function launchConfetti() {
     const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff'];
@@ -1424,4 +1495,4 @@
   }
 </script>
 </body>
-</html>
+         </html>
