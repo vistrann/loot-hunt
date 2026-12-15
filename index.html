@@ -486,13 +486,7 @@
   <h2>🎰 Апгрейд</h2>
 
   <div style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
-    <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: conic-gradient(#44cc44 0% var(--chance), #2a375e var(--chance) 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
-  <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
-    <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
-  </div>
-  <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
-  <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
-</div>
+    <canvas id="upgradeCanvas" width="260" height="260" style="margin: 0 auto 20px; display: block;"></canvas>
    
     <label style="color: #b9c4df; font-size: 14px;">Шанс выигрыша:</label>
     <input id="upgradeChance" type="range" min="5" max="95" value="50" style="width: 100%; margin: 10px 0;">
@@ -1075,74 +1069,6 @@ if (tiktokTaskBtn) {
   });
 }
  
-// ========== АПГРЕЙД ==========
-const upgradeChance = document.getElementById('upgradeChance');
-const upgradeChanceLabel = document.getElementById('upgradeChanceLabel');
-const upgradeBet = document.getElementById('upgradeBet');
-const upgradeBtn = document.getElementById('upgradeBtn');
-const upgradeResult = document.getElementById('upgradeResult');
-const upgradeArrow = document.getElementById('upgradeArrow');
-const upgradeCenterText = document.getElementById('upgradeCenterText');
-
-function updateUpgradeChance() {
-  const c = parseInt(upgradeChance.value);
-  const mult = (100 / c * 0.95).toFixed(2);
-  upgradeChanceLabel.textContent = `${c}% (x${mult})`;
-  upgradeCenterText.textContent = `${c}%`;
-  document.getElementById('upgradeCircle').style.setProperty('--chance', c + '%');
-}
- 
-upgradeChance.addEventListener('input', updateUpgradeChance);
-updateUpgradeChance();
-
-let currentArrowAngle = 0; // текущий угол стрелки (накапливается)
-
-upgradeBtn.addEventListener('click', async () => {
-  const bet = parseInt(upgradeBet.value);
-  const chance = parseInt(upgradeChance.value);
-  if (!bet || bet < 1) return alert('Введите ставку');
-  
-  upgradeBtn.disabled = true;
-  upgradeResult.textContent = 'Крутим...';
-
-  try {
-    const res = await fetch('/api/upgrade', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData, bet, chance })
-    });
-    const data = await res.json();
-    if (data.error) {
-      upgradeResult.textContent = '❌ ' + data.error;
-      upgradeBtn.disabled = false;
-      return;
-    }
-
-    // Угол приходит с сервера — он уже точно в нужной зоне
-const baseAngle = data.angle || 0;
-
-// Добавляем 3 полных оборота
-const extraTurns = 3 * 360;
-let newAngle = currentArrowAngle + extraTurns + baseAngle;
-if (newAngle <= currentArrowAngle) newAngle += 360;
-currentArrowAngle = newAngle;
-
-upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
-
-  setTimeout(() => {
-  updateCoins(data.newBalance);
-  upgradeResult.textContent = data.win 
-    ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
-    : `❌ Проигрыш -${bet} монет`;
-  if (data.win) launchConfetti();
-  upgradeBtn.disabled = false;
-}, 1500);
-  } catch (err) {
-    upgradeResult.textContent = 'Ошибка соединения';
-    upgradeBtn.disabled = false;
-  }
-});
-
  // ========== КОНФЕТТИ ==========
 function launchConfetti() {
   const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff'];
