@@ -1108,11 +1108,8 @@ upgradeBtn.addEventListener('click', async () => {
 let baseAngle;
 if (data.win) {
   // Выигрыш — стрелка в зелёной зоне (0..chance% от 360°)
-  baseAngle = Math.random() * (chance / 100) * 360;
-} else {
-  // Проигрыш — стрелка в синей зоне (от chance% до 100%)
-  baseAngle = (chance / 100) * 360 + Math.random() * ((100 - chance) / 100) * 360;
-}
+// Угол приходит с сервера — он уже точно в нужной зоне
+const baseAngle = data.angle || 0;
 
 // Добавляем 3 полных оборота
 const extraTurns = 3 * 360;
