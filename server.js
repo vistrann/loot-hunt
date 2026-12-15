@@ -365,7 +365,7 @@ app.listen(port, '0.0.0.0', async () => {
     await pool.query(`
         CREATE TABLE IF NOT EXISTS users (
             telegram_id BIGINT PRIMARY KEY,
-            coins INTEGER DEFAULT 100,
+            coins INTEGER DEFAULT 0,
             last_bonus TIMESTAMP
         );
     `);
