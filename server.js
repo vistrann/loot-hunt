@@ -31,7 +31,7 @@ app.post('/api/me', async (req, res) => {
     try {
         let result = await pool.query('SELECT coins FROM users WHERE telegram_id = $1', [userId]);
         if (result.rows.length === 0) {
-            await pool.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [userId]);
+            await pool.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 0)', [userId]);
             return res.json({ coins: 0 });
         }
         res.json({ coins: result.rows[0].coins });
@@ -205,7 +205,7 @@ app.post('/api/daily', async (req, res) => {
         await client.query('BEGIN');
         let result = await client.query('SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) {
-            await client.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 100)', [userId]);
+            await client.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 0)', [userId]);
             result = await client.query('SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         }
 
@@ -295,7 +295,6 @@ app.post('/api/upgrade', async (req, res) => {
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [Math.round(newCoins), userId]);
         await client.query('COMMIT');
 
-        // Генерируем угол стрелки на сервере, чтобы он точно совпадал с результатом
         let angle;
         if (win) {
             angle = Math.random() * (chance / 100) * 360;
