@@ -579,25 +579,47 @@
     </div>
   </div>
 
-  <div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
-    <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
-      <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
+ <div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
+  <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
+    <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
 
-      <div style="margin-bottom: 20px;">
-        <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
-        <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-        <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-        <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
+    <!-- Статистика -->
+    <div id="adminStats" style="display: flex; gap: 10px; margin-bottom: 20px; text-align: center;">
+      <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
+        <div style="font-size: 12px; color: #8a97b8;">Всего</div>
+        <div id="statTotalUsers" style="font-size: 20px; font-weight: bold; color: #fff;">—</div>
       </div>
-
-      <div style="margin-bottom: 20px;">
-        <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
-        <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
+      <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
+        <div style="font-size: 12px; color: #8a97b8;">Онлайн</div>
+        <div id="statOnline" style="font-size: 20px; font-weight: bold; color: #44cc44;">—</div>
       </div>
-
-      <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
+      <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
+        <div style="font-size: 12px; color: #8a97b8;">Монет</div>
+        <div id="statCoins" style="font-size: 20px; font-weight: bold; color: #ffe28a;">—</div>
+      </div>
     </div>
+
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
+      <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+      <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+      <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: #fff; font-size: 16px;">Сбросить таймер ежедневного кейса</h3>
+      <input id="adminResetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+      <button id="adminResetBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff;">Сбросить</button>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
+      <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
+    </div>
+
+    <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
   </div>
+</div>
 
   <div id="caseModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
@@ -957,6 +979,55 @@
     const amount = parseInt(adminAmount.value);
     if (!targetId || !amount) return alert('Введите ID и сумму');
 
+   // Статистика
+async function loadAdminStats() {
+  try {
+    const res = await fetch('/api/admin/stats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+    const data = await res.json();
+    if (data.totalUsers !== undefined) {
+      document.getElementById('statTotalUsers').textContent = data.totalUsers;
+      document.getElementById('statOnline').textContent = data.online;
+      document.getElementById('statCoins').textContent = data.totalCoins;
+    }
+  } catch (err) {
+    console.error('Ошибка загрузки статистики:', err);
+  }
+}
+
+// Сброс таймера
+document.getElementById('adminResetBtn').addEventListener('click', async () => {
+  const targetId = parseInt(document.getElementById('adminResetId').value);
+  if (!targetId) return alert('Введите ID');
+
+  try {
+    const res = await fetch('/api/admin/reset-daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData, targetId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`✅ Таймер сброшен для ID ${targetId}`);
+    } else {
+      alert('❌ ' + (data.error || 'Ошибка'));
+    }
+  } catch (err) {
+    alert('Ошибка соединения');
+  }
+});
+
+// Загружаем статистику при открытии админки
+if (profileAdminBtn) {
+  const originalClick = profileAdminBtn.onclick;
+  profileAdminBtn.addEventListener('click', () => {
+    loadAdminStats();
+  });
+}
+   
     try {
       const res = await fetch('/api/admin/give', {
         method: 'POST',
