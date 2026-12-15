@@ -31,9 +31,10 @@ app.post('/api/me', async (req, res) => {
     try {
         let result = await pool.query('SELECT coins FROM users WHERE telegram_id = $1', [userId]);
         if (result.rows.length === 0) {
-            await pool.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 0)', [userId]);
+            await pool.query('INSERT INTO users (telegram_id, coins, last_seen) VALUES ($1, 0, NOW())', [userId]);
             return res.json({ coins: 0 });
         }
+        await pool.query('UPDATE users SET last_seen = NOW() WHERE telegram_id = $1', [userId]);
         res.json({ coins: result.rows[0].coins });
     } catch (err) {
         console.error('Ошибка в /api/me:', err);
@@ -205,7 +206,7 @@ app.post('/api/daily', async (req, res) => {
         await client.query('BEGIN');
         let result = await client.query('SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) {
-            await client.query('INSERT INTO users (telegram_id, coins) VALUES ($1, 0)', [userId]);
+            await client.query('INSERT INTO users (telegram_id, coins, last_seen) VALUES ($1, 0, NOW())', [userId]);
             result = await client.query('SELECT coins, last_bonus FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         }
 
@@ -359,16 +360,58 @@ app.post('/api/admin/give', async (req, res) => {
     }
 });
 
+// Статистика для админ-панели
+app.post('/api/admin/stats', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (userId !== 1622322912) return res.status(403).json({ error: 'Доступ запрещён' });
+
+    try {
+        const totalUsers = await pool.query('SELECT COUNT(*) FROM users');
+        const totalCoins = await pool.query('SELECT COALESCE(SUM(coins), 0) FROM users');
+        const online = await pool.query(
+            "SELECT COUNT(*) FROM users WHERE last_seen > NOW() - INTERVAL '5 minutes'"
+        );
+        res.json({
+            totalUsers: parseInt(totalUsers.rows[0].count),
+            totalCoins: parseInt(totalCoins.rows[0].coalesce),
+            online: parseInt(online.rows[0].count)
+        });
+    } catch (err) {
+        console.error('Ошибка в /api/admin/stats:', err);
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
+// Сброс таймера ежедневного кейса
+app.post('/api/admin/reset-daily', async (req, res) => {
+    const { initData, targetId } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (userId !== 1622322912) return res.status(403).json({ error: 'Доступ запрещён' });
+
+    try {
+        await pool.query('UPDATE users SET last_bonus = NULL WHERE telegram_id = $1', [targetId]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error('Ошибка в /api/admin/reset-daily:', err);
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`
         CREATE TABLE IF NOT EXISTS users (
             telegram_id BIGINT PRIMARY KEY,
             coins INTEGER DEFAULT 0,
-            last_bonus TIMESTAMP
+            last_bonus TIMESTAMP,
+            last_seen TIMESTAMP
         );
     `);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_bonus TIMESTAMP;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen TIMESTAMP;`);
     console.log('База данных готова');
 
     const railwayUrl = process.env.RAILWAY_PUBLIC_DOMAIN;
