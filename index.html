@@ -458,6 +458,41 @@
     margin: 10px auto 0;
     max-width: 500px;
   }
+ .case-3d.red .case-front {
+  background: linear-gradient(145deg, #ff6b6b, #cc0000 70%, #660000);
+  border-color: #ffcccc;
+}
+.case-3d.red .case-top {
+  background: linear-gradient(90deg, #ff9999, #cc0000);
+  border-color: #ffcccc;
+}
+.case-3d.red .case-side {
+  background: linear-gradient(90deg, #aa0000, #550000);
+  border-color: #ffcccc;
+}
+.case-3d.red .case-label {
+  border-color: #ffcccc;
+  background: #660000dd;
+  color: #ffe0e0;
+}
+
+.case-3d.green .case-front {
+  background: linear-gradient(145deg, #66cc66, #338833 70%, #1a441a);
+  border-color: #aaffaa;
+}
+.case-3d.green .case-top {
+  background: linear-gradient(90deg, #88ee88, #338833);
+  border-color: #aaffaa;
+}
+.case-3d.green .case-side {
+  background: linear-gradient(90deg, #226622, #113311);
+  border-color: #aaffaa;
+}
+.case-3d.green .case-label {
+  border-color: #aaffaa;
+  background: #1a441add;
+  color: #e0ffe0;
+}
 </style>
 </head>
 
@@ -761,29 +796,40 @@
 
   let currentCaseType = null;
 
-  function openCaseModal(type) {
-    currentCaseType = type;
-    caseModal.style.display = 'block';
-    caseResult.textContent = 'Нажми кнопку, чтобы открыть';
-    caseOdds.innerHTML = '';
+function openCaseModal(type) {
+  currentCaseType = type;
+  caseModal.style.display = 'block';
+  caseResult.textContent = 'Нажми кнопку, чтобы открыть';
+  caseOdds.innerHTML = '';
 
-    if (type === 'blue') {
-      caseModalTitle.textContent = '🔵 Синий кейс';
-      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 5 МОНЕТ';
-      caseOpenBtn.disabled = false;
-      caseOpenBtn.onclick = () => openCase('blue', '/api/open-case', 5, rewards);
-    } else if (type === 'red') {
-      caseModalTitle.textContent = '🔴 Красный кейс';
-      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 15 МОНЕТ';
-      caseOpenBtn.disabled = false;
-      caseOpenBtn.onclick = () => openCase('red', '/api/open-red-case', 15, redRewards);
-    } else if (type === 'daily') {
-      caseModalTitle.textContent = '🎁 Ежедневный кейс';
-      caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО';
-      caseOpenBtn.disabled = false;
-      caseOpenBtn.onclick = () => openCase('daily', '/api/daily', 0, dailyRewards);
-    }
+  const box = document.getElementById('caseBox');
+  const label = box.querySelector('.case-label');
+
+  if (type === 'blue') {
+    caseModalTitle.textContent = '🔵 Синий кейс';
+    caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 5 МОНЕТ';
+    caseOpenBtn.disabled = false;
+    caseOpenBtn.onclick = () => openCase('blue', '/api/open-case', 5, rewards);
+    box.classList.remove('red', 'green');
+    label.textContent = 'ЛУТ';
+  } else if (type === 'red') {
+    caseModalTitle.textContent = '🔴 Красный кейс';
+    caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 15 МОНЕТ';
+    caseOpenBtn.disabled = false;
+    caseOpenBtn.onclick = () => openCase('red', '/api/open-red-case', 15, redRewards);
+    box.classList.remove('green');
+    box.classList.add('red');
+    label.textContent = 'КРАСНЫЙ';
+  } else if (type === 'daily') {
+    caseModalTitle.textContent = '🎁 Ежедневный кейс';
+    caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО';
+    caseOpenBtn.disabled = false;
+    caseOpenBtn.onclick = () => openCase('daily', '/api/daily', 0, dailyRewards);
+    box.classList.remove('red');
+    box.classList.add('green');
+    label.textContent = 'БОНУС';
   }
+}
 
   document.getElementById('openBlueCase').addEventListener('click', () => openCaseModal('blue'));
   document.getElementById('openRedCase').addEventListener('click', () => openCaseModal('red'));
