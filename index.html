@@ -669,9 +669,9 @@
   ];
 
   const redRewards = [
-    { name: "Хлопушка", value: 5, chance: 15, icon: "🎉", rarity: "rare" },
-    { name: "Алмаз", value: 5, chance: 10, icon: "💎", rarity: "rare" },
-    { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
+    { name: "Хлопушка", value: 1, chance: 15, icon: "🎉", rarity: "rare" },
+    { name: "Алмаз", value: 1, chance: 10, icon: "💎", rarity: "rare" },
+    { name: "Лотос", value: 3, chance: 10, icon: "🪷", rarity: "rare" },
     { name: "Розовое сердце", value: 5, chance: 10, icon: "💗", rarity: "rare" },
     { name: "Цыпа", value: 5, chance: 8, icon: "🐤", rarity: "rare" },
     { name: "Трехлистный клевер", value: 5, chance: 7, icon: "🍀", rarity: "rare" },
@@ -705,7 +705,7 @@
   const profileCoins = document.getElementById('profile-coins');
   const profileId = document.getElementById('profile-id');
   const resultElement = document.getElementById('result');
- let coins = 100;
+ let coins = 0;
 
   function updateCoins(newBalance) {
     coins = newBalance;
@@ -1062,7 +1062,7 @@ function stopDailyTimer() {
   if (tg.initData) {
     loadBalance();
   } else {
-    updateCoins(100);
+    updateCoins(0);
   }
  checkDailyStatus();
 
