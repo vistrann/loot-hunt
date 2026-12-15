@@ -1402,7 +1402,23 @@ minesCashoutBtn.addEventListener('click', async () => {
     updateCoins(data.newBalance);
     minesResult.textContent = `✅ Забрано ${data.winAmount} монет!`;
     minesActive = false;
-    minesStartBtn.sty
+    minesStartBtn.style.display = 'block';
+    minesStartBtn.disabled = false;
+    minesCashoutBtn.style.display = 'none';
+
+    // Показываем все мины
+    document.querySelectorAll('#minesField > div').forEach((c, i) => {
+      if (minesFieldData[i]) {
+        c.style.background = '#cc0000';
+        c.textContent = '💣';
+      }
+    });
+  } catch (err) {
+    minesResult.textContent = 'Ошибка соединения';
+    minesCashoutBtn.disabled = false;
+  }
+});
+ 
    
 </script>
 </body>
