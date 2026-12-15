@@ -264,6 +264,12 @@
     object-fit: contain;
   }
 
+  .item .fallback {
+    display: none;
+    font-size: 28px;
+    line-height: 1;
+  }
+
   .item.common { border-bottom: 3px solid #9da9bd; }
   .item.rare { border-bottom: 3px solid #43aaff; }
   .item.epic { border-bottom: 3px solid #bd68ff; }
@@ -649,63 +655,60 @@
   </div>
 
 <script>
-  const COST_BLUE = 5;
-  const COST_RED = 15;
-
   const CDN = "https://cdn.spaceui.one/common/emoji/telegram/anim/";
   const iconUrl = (code) => `${CDN}${code}.webp`;
 
   const rewards = [
-    { name: "Мишка", value: 1, chance: 15, icon: "1f9f8", rarity: "common" },
-    { name: "Красное сердце", value: 1, chance: 15, icon: "2764-fe0f", rarity: "common" },
-    { name: "Какашка", value: 1, chance: 10, icon: "1f4a9", rarity: "common" },
-    { name: "Пиво", value: 2, chance: 10, icon: "1f37a", rarity: "common" },
-    { name: "Алмаз", value: 5, chance: 8, icon: "1f48e", rarity: "rare" },
-    { name: "Розовое сердце", value: 5, chance: 8, icon: "1f497", rarity: "rare" },
-    { name: "Лотос", value: 5, chance: 7, icon: "1fab7", rarity: "rare" },
-    { name: "Ловец снов", value: 5, chance: 7, icon: "1fab6", rarity: "rare" },
-    { name: "Шар гаданий", value: 15, chance: 3, icon: "1f52e", rarity: "epic" },
-    { name: "Роза", value: 15, chance: 2, icon: "1f339", rarity: "epic" },
-    { name: "Звезда", value: 15, chance: 2, icon: "2b50", rarity: "epic" },
-    { name: "Огонёк", value: 15, chance: 2, icon: "1f525", rarity: "epic" },
-    { name: "Суши", value: 15, chance: 2, icon: "1f363", rarity: "epic" },
-    { name: "Зелёное сердце", value: 15, chance: 2, icon: "1f49a", rarity: "epic" },
-    { name: "Голубое сердце", value: 15, chance: 2, icon: "1fa75", rarity: "epic" },
-    { name: "Корона", value: 50, chance: 1.5, icon: "1f451", rarity: "legendary" },
-    { name: "Снежинка", value: 50, chance: 1.5, icon: "2744-fe0f", rarity: "legendary" },
-    { name: "Синее сердце", value: 50, chance: 1, icon: "1f499", rarity: "legendary" },
-    { name: "Радуга", value: 50, chance: 0.5, icon: "1f308", rarity: "legendary" },
-    { name: "Манго", value: 50, chance: 0.25, icon: "1f96d", rarity: "legendary" },
-    { name: "Диско шар", value: 50, chance: 0.25, icon: "1faa9", rarity: "legendary" }
+    { name: "Мишка", value: 1, chance: 15, icon: "1f9f8", fallback: "🧸", rarity: "common" },
+    { name: "Красное сердце", value: 1, chance: 15, icon: "2764-fe0f", fallback: "❤️", rarity: "common" },
+    { name: "Какашка", value: 1, chance: 10, icon: "1f4a9", fallback: "💩", rarity: "common" },
+    { name: "Пиво", value: 2, chance: 10, icon: "1f37a", fallback: "🍺", rarity: "common" },
+    { name: "Алмаз", value: 5, chance: 8, icon: "1f48e", fallback: "💎", rarity: "rare" },
+    { name: "Розовое сердце", value: 5, chance: 8, icon: "1f497", fallback: "💗", rarity: "rare" },
+    { name: "Лотос", value: 5, chance: 7, icon: "1fab7", fallback: "🪷", rarity: "rare" },
+    { name: "Ловец снов", value: 5, chance: 7, icon: "1fab6", fallback: "🪶", rarity: "rare" },
+    { name: "Шар гаданий", value: 15, chance: 3, icon: "1f52e", fallback: "🔮", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 2, icon: "1f339", fallback: "🌹", rarity: "epic" },
+    { name: "Звезда", value: 15, chance: 2, icon: "2b50", fallback: "⭐", rarity: "epic" },
+    { name: "Огонёк", value: 15, chance: 2, icon: "1f525", fallback: "🔥", rarity: "epic" },
+    { name: "Суши", value: 15, chance: 2, icon: "1f363", fallback: "🍣", rarity: "epic" },
+    { name: "Зелёное сердце", value: 15, chance: 2, icon: "1f49a", fallback: "💚", rarity: "epic" },
+    { name: "Голубое сердце", value: 15, chance: 2, icon: "1fa75", fallback: "🩵", rarity: "epic" },
+    { name: "Корона", value: 50, chance: 1.5, icon: "1f451", fallback: "👑", rarity: "legendary" },
+    { name: "Снежинка", value: 50, chance: 1.5, icon: "2744-fe0f", fallback: "❄️", rarity: "legendary" },
+    { name: "Синее сердце", value: 50, chance: 1, icon: "1f499", fallback: "💙", rarity: "legendary" },
+    { name: "Радуга", value: 50, chance: 0.5, icon: "1f308", fallback: "🌈", rarity: "legendary" },
+    { name: "Манго", value: 50, chance: 0.25, icon: "1f96d", fallback: "🥭", rarity: "legendary" },
+    { name: "Диско шар", value: 50, chance: 0.25, icon: "1faa9", fallback: "🪩", rarity: "legendary" }
   ];
 
   const redRewards = [
-    { name: "Хлопушка", value: 5, chance: 15, icon: "1f389", rarity: "rare" },
-    { name: "Алмаз", value: 5, chance: 10, icon: "1f48e", rarity: "rare" },
-    { name: "Лотос", value: 5, chance: 10, icon: "1fab7", rarity: "rare" },
-    { name: "Розовое сердце", value: 5, chance: 10, icon: "1f497", rarity: "rare" },
-    { name: "Цыпа", value: 5, chance: 8, icon: "1f424", rarity: "rare" },
-    { name: "Трехлистный клевер", value: 5, chance: 7, icon: "1f340", rarity: "rare" },
-    { name: "Шар гаданий", value: 15, chance: 6, icon: "1f52e", rarity: "epic" },
-    { name: "Огонёк", value: 15, chance: 5, icon: "1f525", rarity: "epic" },
-    { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "1f49c", rarity: "epic" },
-    { name: "Перец", value: 15, chance: 5, icon: "1f336-fe0f", rarity: "epic" },
-    { name: "Роза", value: 15, chance: 5, icon: "1f339", rarity: "epic" },
-    { name: "Помидор", value: 15, chance: 4, icon: "1f345", rarity: "epic" },
-    { name: "Снежинка", value: 50, chance: 3, icon: "2744-fe0f", rarity: "legendary" },
-    { name: "Синее сердце", value: 50, chance: 2, icon: "1f499", rarity: "legendary" },
-    { name: "Огненное сердце", value: 50, chance: 1.5, icon: "2764-200d-1f525", rarity: "legendary" },
-    { name: "Персик", value: 50, chance: 0.5, icon: "1f351", rarity: "legendary" },
-    { name: "Комета", value: 50, chance: 1, icon: "2604-fe0f", rarity: "legendary" },
-    { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "1f340", rarity: "mythic" },
-    { name: "Клубника", value: 100, chance: 1, icon: "1f353", rarity: "mythic" }
+    { name: "Хлопушка", value: 5, chance: 15, icon: "1f389", fallback: "🎉", rarity: "rare" },
+    { name: "Алмаз", value: 5, chance: 10, icon: "1f48e", fallback: "💎", rarity: "rare" },
+    { name: "Лотос", value: 5, chance: 10, icon: "1fab7", fallback: "🪷", rarity: "rare" },
+    { name: "Розовое сердце", value: 5, chance: 10, icon: "1f497", fallback: "💗", rarity: "rare" },
+    { name: "Цыпа", value: 5, chance: 8, icon: "1f424", fallback: "🐤", rarity: "rare" },
+    { name: "Трехлистный клевер", value: 5, chance: 7, icon: "1f340", fallback: "🍀", rarity: "rare" },
+    { name: "Шар гаданий", value: 15, chance: 6, icon: "1f52e", fallback: "🔮", rarity: "epic" },
+    { name: "Огонёк", value: 15, chance: 5, icon: "1f525", fallback: "🔥", rarity: "epic" },
+    { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "1f49c", fallback: "💜", rarity: "epic" },
+    { name: "Перец", value: 15, chance: 5, icon: "1f336-fe0f", fallback: "🌶️", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 5, icon: "1f339", fallback: "🌹", rarity: "epic" },
+    { name: "Помидор", value: 15, chance: 4, icon: "1f345", fallback: "🍅", rarity: "epic" },
+    { name: "Снежинка", value: 50, chance: 3, icon: "2744-fe0f", fallback: "❄️", rarity: "legendary" },
+    { name: "Синее сердце", value: 50, chance: 2, icon: "1f499", fallback: "💙", rarity: "legendary" },
+    { name: "Огненное сердце", value: 50, chance: 1.5, icon: "2764-200d-1f525", fallback: "❤️‍🔥", rarity: "legendary" },
+    { name: "Персик", value: 50, chance: 0.5, icon: "1f351", fallback: "🍑", rarity: "legendary" },
+    { name: "Комета", value: 50, chance: 1, icon: "2604-fe0f", fallback: "☄️", rarity: "legendary" },
+    { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "1f340", fallback: "🍀", rarity: "mythic" },
+    { name: "Клубника", value: 100, chance: 1, icon: "1f353", fallback: "🍓", rarity: "mythic" }
   ];
 
   const dailyRewards = [
-    { name: "1 монета", value: 1, chance: 40, icon: "1fa99", rarity: "common" },
-    { name: "5 монет", value: 5, chance: 35, icon: "1f4b0", rarity: "common" },
-    { name: "10 монет", value: 10, chance: 20, icon: "1f4b5", rarity: "rare" },
-    { name: "Гриб", value: 50, chance: 5, icon: "1f344", rarity: "epic" }
+    { name: "1 монета", value: 1, chance: 40, icon: "1fa99", fallback: "🪙", rarity: "common" },
+    { name: "5 монет", value: 5, chance: 35, icon: "1f4b0", fallback: "💰", rarity: "common" },
+    { name: "10 монет", value: 10, chance: 20, icon: "1f4b5", fallback: "💵", rarity: "rare" },
+    { name: "Гриб", value: 50, chance: 5, icon: "1f344", fallback: "🍄", rarity: "epic" }
   ];
 
   const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
@@ -807,14 +810,25 @@
       const reward = i === winningIndex ? winner : rewardList[Math.floor(Math.random() * rewardList.length)];
       const item = document.createElement('div');
       item.className = 'item ' + reward.rarity;
-      item.innerHTML = `<img src="${iconUrl(reward.icon)}" alt=""><span>${reward.name}</span><span>+${reward.value} 🪙</span>`;
+      item.innerHTML = `
+        <img src="${iconUrl(reward.icon)}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="fallback">${reward.fallback || '🎁'}</span>
+        <span>${reward.name}</span>
+        <span>+${reward.value} 🪙</span>
+      `;
       reelEl.appendChild(item);
     }
     return winningIndex;
   }
 
   function renderOdds(rewardList) {
-    caseOdds.innerHTML = rewardList.map(r => `<div><img src="${iconUrl(r.icon)}" style="width:20px;height:20px;vertical-align:middle;margin-right:4px;"> ${r.name} — ${r.chance}%</div>`).join('');
+    caseOdds.innerHTML = rewardList.map(r => `
+      <div>
+        <img src="${iconUrl(r.icon)}" style="width:20px;height:20px;vertical-align:middle;margin-right:4px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <span class="fallback" style="display:none;">${r.fallback || '🎁'}</span>
+        ${r.name} — ${r.chance}%
+      </div>
+    `).join('');
   }
 
   function animateReel(rewardList, winner, newBalance, resultText) {
