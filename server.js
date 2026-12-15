@@ -195,6 +195,121 @@ app.post('/api/open-red-case', async (req, res) => {
     } finally { client.release(); }
 });
 
+// Открытие зелёного кейса
+app.post('/api/open-green-case', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const COST = 10;
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < COST) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        const rewards = [
+            { name: "Подсолнух", value: 1, chance: 20, icon: "🌻", rarity: "common" },
+            { name: "Лист", value: 1, chance: 20, icon: "🍃", rarity: "common" },
+            { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
+            { name: "Лайм", value: 5, chance: 10, icon: "🍋‍🟩", rarity: "rare" },
+            { name: "Яблоко", value: 5, chance: 10, icon: "🍎", rarity: "rare" },
+            { name: "Зелёное сердце", value: 15, chance: 4, icon: "💚", rarity: "epic" },
+            { name: "Роза", value: 15, chance: 4, icon: "🌹", rarity: "epic" },
+            { name: "Гриб", value: 15, chance: 4, icon: "🍄", rarity: "epic" },
+            { name: "Кактус", value: 15, chance: 3, icon: "🌵", rarity: "epic" },
+            { name: "Перец", value: 15, chance: 3, icon: "🌶️", rarity: "epic" },
+            { name: "Манго", value: 50, chance: 1, icon: "🥭", rarity: "legendary" },
+            { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
+            { name: "Помидор", value: 50, chance: 0.5, icon: "🍅", rarity: "legendary" },
+            { name: "Лягушка", value: 100, chance: 0.25, icon: "🐸", rarity: "mythic" },
+            { name: "Ананас", value: 100, chance: 0.25, icon: "🍍", rarity: "mythic" }
+        ];
+
+        const roll = Math.random() * 100;
+        let total = 0;
+        let winner = rewards[0];
+        for (const r of rewards) {
+            total += r.chance;
+            if (roll < total) { winner = r; break; }
+        }
+
+        let rewardValue = winner.value;
+        if (result.rows[0].boost_coins > 0) {
+            rewardValue *= 2;
+            await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+        }
+
+        const newCoins = currentCoins - COST + rewardValue;
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
+        await client.query('COMMIT');
+
+        res.json({ winner, newBalance: newCoins });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в open-green-case:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
+// Открытие кейса риска
+app.post('/api/open-risk-case', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const COST = 3;
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < COST) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        const rewards = [
+            { name: "Какашка", value: 0, chance: 99, icon: "💩", rarity: "common" },
+            { name: "Сияющая звезда", value: 500, chance: 1, icon: "🌟", rarity: "mythic" }
+        ];
+
+        const roll = Math.random() * 100;
+        let total = 0;
+        let winner = rewards[0];
+        for (const r of rewards) {
+            total += r.chance;
+            if (roll < total) { winner = r; break; }
+        }
+
+        let rewardValue = winner.value;
+        if (result.rows[0].boost_coins > 0) {
+            rewardValue *= 2;
+            await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+        }
+
+        const newCoins = currentCoins - COST + rewardValue;
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
+        await client.query('COMMIT');
+
+        res.json({ winner, newBalance: newCoins });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в open-risk-case:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
 app.post('/api/daily', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
