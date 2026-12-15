@@ -1103,12 +1103,7 @@ upgradeBtn.addEventListener('click', async () => {
       return;
     }
 
-    // Добавляем 3 полных оборота + целевой угол
-    // Определяем угол стрелки так, чтобы он соответствовал результату
-let baseAngle;
-if (data.win) {
-  // Выигрыш — стрелка в зелёной зоне (0..chance% от 360°)
-// Угол приходит с сервера — он уже точно в нужной зоне
+    // Угол приходит с сервера — он уже точно в нужной зоне
 const baseAngle = data.angle || 0;
 
 // Добавляем 3 полных оборота
@@ -1116,8 +1111,8 @@ const extraTurns = 3 * 360;
 let newAngle = currentArrowAngle + extraTurns + baseAngle;
 if (newAngle <= currentArrowAngle) newAngle += 360;
 currentArrowAngle = newAngle;
-   
-    upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
+
+upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
 
   setTimeout(() => {
   updateCoins(data.newBalance);
