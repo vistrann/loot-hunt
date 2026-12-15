@@ -258,9 +258,10 @@
     font-weight: bold;
   }
 
-  .item .icon {
-    font-size: 28px;
-    line-height: 1;
+  .item img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
   }
 
   .item.common { border-bottom: 3px solid #9da9bd; }
@@ -579,47 +580,46 @@
     </div>
   </div>
 
- <div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
-  <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
-    <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
+  <div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
+    <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
+      <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
 
-    <!-- Статистика -->
-    <div id="adminStats" style="display: flex; gap: 10px; margin-bottom: 20px; text-align: center;">
-      <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
-        <div style="font-size: 12px; color: #8a97b8;">Всего</div>
-        <div id="statTotalUsers" style="font-size: 20px; font-weight: bold; color: #fff;">—</div>
+      <div id="adminStats" style="display: flex; gap: 10px; margin-bottom: 20px; text-align: center;">
+        <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
+          <div style="font-size: 12px; color: #8a97b8;">Всего</div>
+          <div id="statTotalUsers" style="font-size: 20px; font-weight: bold; color: #fff;">—</div>
+        </div>
+        <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
+          <div style="font-size: 12px; color: #8a97b8;">Онлайн</div>
+          <div id="statOnline" style="font-size: 20px; font-weight: bold; color: #44cc44;">—</div>
+        </div>
+        <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
+          <div style="font-size: 12px; color: #8a97b8;">Монет</div>
+          <div id="statCoins" style="font-size: 20px; font-weight: bold; color: #ffe28a;">—</div>
+        </div>
       </div>
-      <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
-        <div style="font-size: 12px; color: #8a97b8;">Онлайн</div>
-        <div id="statOnline" style="font-size: 20px; font-weight: bold; color: #44cc44;">—</div>
+
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
+        <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+        <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+        <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
       </div>
-      <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
-        <div style="font-size: 12px; color: #8a97b8;">Монет</div>
-        <div id="statCoins" style="font-size: 20px; font-weight: bold; color: #ffe28a;">—</div>
+
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #fff; font-size: 16px;">Сбросить таймер ежедневного кейса</h3>
+        <input id="adminResetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+        <button id="adminResetBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff;">Сбросить</button>
       </div>
-    </div>
 
-    <div style="margin-bottom: 20px;">
-      <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
-      <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-      <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-      <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
-    </div>
+      <div style="margin-bottom: 20px;">
+        <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
+        <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
+      </div>
 
-    <div style="margin-bottom: 20px;">
-      <h3 style="color: #fff; font-size: 16px;">Сбросить таймер ежедневного кейса</h3>
-      <input id="adminResetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-      <button id="adminResetBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff;">Сбросить</button>
+      <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
     </div>
-
-    <div style="margin-bottom: 20px;">
-      <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
-      <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
-    </div>
-
-    <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
   </div>
-</div>
 
   <div id="caseModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
@@ -652,57 +652,60 @@
   const COST_BLUE = 5;
   const COST_RED = 15;
 
+  const CDN = "https://cdn.spaceui.one/common/emoji/telegram/anim/";
+  const iconUrl = (code) => `${CDN}${code}.webp`;
+
   const rewards = [
-    { name: "Мишка", value: 1, chance: 15, icon: "🧸", rarity: "common" },
-    { name: "Красное сердце", value: 1, chance: 15, icon: "❤️", rarity: "common" },
-    { name: "Какашка", value: 1, chance: 10, icon: "💩", rarity: "common" },
-    { name: "Пиво", value: 2, chance: 10, icon: "🍺", rarity: "common" },
-    { name: "Алмаз", value: 5, chance: 8, icon: "💎", rarity: "rare" },
-    { name: "Розовое сердце", value: 5, chance: 8, icon: "💗", rarity: "rare" },
-    { name: "Лотос", value: 5, chance: 7, icon: "🪷", rarity: "rare" },
-    { name: "Ловец снов", value: 5, chance: 7, icon: "🪶", rarity: "rare" },
-    { name: "Шар гаданий", value: 15, chance: 3, icon: "🔮", rarity: "epic" },
-    { name: "Роза", value: 15, chance: 2, icon: "🌹", rarity: "epic" },
-    { name: "Звезда", value: 15, chance: 2, icon: "⭐", rarity: "epic" },
-    { name: "Огонёк", value: 15, chance: 2, icon: "🔥", rarity: "epic" },
-    { name: "Суши", value: 15, chance: 2, icon: "🍣", rarity: "epic" },
-    { name: "Зелёное сердце", value: 15, chance: 2, icon: "💚", rarity: "epic" },
-    { name: "Голубое сердце", value: 15, chance: 2, icon: "🩵", rarity: "epic" },
-    { name: "Корона", value: 50, chance: 1.5, icon: "👑", rarity: "legendary" },
-    { name: "Снежинка", value: 50, chance: 1.5, icon: "❄️", rarity: "legendary" },
-    { name: "Синее сердце", value: 50, chance: 1, icon: "💙", rarity: "legendary" },
-    { name: "Радуга", value: 50, chance: 0.5, icon: "🌈", rarity: "legendary" },
-    { name: "Манго", value: 50, chance: 0.25, icon: "🥭", rarity: "legendary" },
-    { name: "Диско шар", value: 50, chance: 0.25, icon: "🪩", rarity: "legendary" }
+    { name: "Мишка", value: 1, chance: 15, icon: "1f9f8", rarity: "common" },
+    { name: "Красное сердце", value: 1, chance: 15, icon: "2764-fe0f", rarity: "common" },
+    { name: "Какашка", value: 1, chance: 10, icon: "1f4a9", rarity: "common" },
+    { name: "Пиво", value: 2, chance: 10, icon: "1f37a", rarity: "common" },
+    { name: "Алмаз", value: 5, chance: 8, icon: "1f48e", rarity: "rare" },
+    { name: "Розовое сердце", value: 5, chance: 8, icon: "1f497", rarity: "rare" },
+    { name: "Лотос", value: 5, chance: 7, icon: "1fab7", rarity: "rare" },
+    { name: "Ловец снов", value: 5, chance: 7, icon: "1fab6", rarity: "rare" },
+    { name: "Шар гаданий", value: 15, chance: 3, icon: "1f52e", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 2, icon: "1f339", rarity: "epic" },
+    { name: "Звезда", value: 15, chance: 2, icon: "2b50", rarity: "epic" },
+    { name: "Огонёк", value: 15, chance: 2, icon: "1f525", rarity: "epic" },
+    { name: "Суши", value: 15, chance: 2, icon: "1f363", rarity: "epic" },
+    { name: "Зелёное сердце", value: 15, chance: 2, icon: "1f49a", rarity: "epic" },
+    { name: "Голубое сердце", value: 15, chance: 2, icon: "1fa75", rarity: "epic" },
+    { name: "Корона", value: 50, chance: 1.5, icon: "1f451", rarity: "legendary" },
+    { name: "Снежинка", value: 50, chance: 1.5, icon: "2744-fe0f", rarity: "legendary" },
+    { name: "Синее сердце", value: 50, chance: 1, icon: "1f499", rarity: "legendary" },
+    { name: "Радуга", value: 50, chance: 0.5, icon: "1f308", rarity: "legendary" },
+    { name: "Манго", value: 50, chance: 0.25, icon: "1f96d", rarity: "legendary" },
+    { name: "Диско шар", value: 50, chance: 0.25, icon: "1faa9", rarity: "legendary" }
   ];
 
   const redRewards = [
-    { name: "Хлопушка", value: 5, chance: 15, icon: "🎉", rarity: "rare" },
-    { name: "Алмаз", value: 5, chance: 10, icon: "💎", rarity: "rare" },
-    { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
-    { name: "Розовое сердце", value: 5, chance: 10, icon: "💗", rarity: "rare" },
-    { name: "Цыпа", value: 5, chance: 8, icon: "🐤", rarity: "rare" },
-    { name: "Трехлистный клевер", value: 5, chance: 7, icon: "🍀", rarity: "rare" },
-    { name: "Шар гаданий", value: 15, chance: 6, icon: "🔮", rarity: "epic" },
-    { name: "Огонёк", value: 15, chance: 5, icon: "🔥", rarity: "epic" },
-    { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "💜", rarity: "epic" },
-    { name: "Перец", value: 15, chance: 5, icon: "🌶️", rarity: "epic" },
-    { name: "Роза", value: 15, chance: 5, icon: "🌹", rarity: "epic" },
-    { name: "Помидор", value: 15, chance: 4, icon: "🍅", rarity: "epic" },
-    { name: "Снежинка", value: 50, chance: 3, icon: "❄️", rarity: "legendary" },
-    { name: "Синее сердце", value: 50, chance: 2, icon: "💙", rarity: "legendary" },
-    { name: "Огненное сердце", value: 50, chance: 1.5, icon: "❤️‍🔥", rarity: "legendary" },
-    { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
-    { name: "Комета", value: 50, chance: 1, icon: "☄️", rarity: "legendary" },
-    { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "🍀", rarity: "mythic" },
-    { name: "Клубника", value: 100, chance: 1, icon: "🍓", rarity: "mythic" }
+    { name: "Хлопушка", value: 5, chance: 15, icon: "1f389", rarity: "rare" },
+    { name: "Алмаз", value: 5, chance: 10, icon: "1f48e", rarity: "rare" },
+    { name: "Лотос", value: 5, chance: 10, icon: "1fab7", rarity: "rare" },
+    { name: "Розовое сердце", value: 5, chance: 10, icon: "1f497", rarity: "rare" },
+    { name: "Цыпа", value: 5, chance: 8, icon: "1f424", rarity: "rare" },
+    { name: "Трехлистный клевер", value: 5, chance: 7, icon: "1f340", rarity: "rare" },
+    { name: "Шар гаданий", value: 15, chance: 6, icon: "1f52e", rarity: "epic" },
+    { name: "Огонёк", value: 15, chance: 5, icon: "1f525", rarity: "epic" },
+    { name: "Фиолетовое сердце", value: 15, chance: 5, icon: "1f49c", rarity: "epic" },
+    { name: "Перец", value: 15, chance: 5, icon: "1f336-fe0f", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 5, icon: "1f339", rarity: "epic" },
+    { name: "Помидор", value: 15, chance: 4, icon: "1f345", rarity: "epic" },
+    { name: "Снежинка", value: 50, chance: 3, icon: "2744-fe0f", rarity: "legendary" },
+    { name: "Синее сердце", value: 50, chance: 2, icon: "1f499", rarity: "legendary" },
+    { name: "Огненное сердце", value: 50, chance: 1.5, icon: "2764-200d-1f525", rarity: "legendary" },
+    { name: "Персик", value: 50, chance: 0.5, icon: "1f351", rarity: "legendary" },
+    { name: "Комета", value: 50, chance: 1, icon: "2604-fe0f", rarity: "legendary" },
+    { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "1f340", rarity: "mythic" },
+    { name: "Клубника", value: 100, chance: 1, icon: "1f353", rarity: "mythic" }
   ];
 
   const dailyRewards = [
-    { name: "1 монета", value: 1, chance: 40, icon: "🪙", rarity: "common" },
-    { name: "5 монет", value: 5, chance: 35, icon: "💰", rarity: "common" },
-    { name: "10 монет", value: 10, chance: 20, icon: "💵", rarity: "rare" },
-    { name: "Гриб", value: 50, chance: 5, icon: "🍄", rarity: "epic" }
+    { name: "1 монета", value: 1, chance: 40, icon: "1fa99", rarity: "common" },
+    { name: "5 монет", value: 5, chance: 35, icon: "1f4b0", rarity: "common" },
+    { name: "10 монет", value: 10, chance: 20, icon: "1f4b5", rarity: "rare" },
+    { name: "Гриб", value: 50, chance: 5, icon: "1f344", rarity: "epic" }
   ];
 
   const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
@@ -804,14 +807,14 @@
       const reward = i === winningIndex ? winner : rewardList[Math.floor(Math.random() * rewardList.length)];
       const item = document.createElement('div');
       item.className = 'item ' + reward.rarity;
-      item.innerHTML = `<span class="icon">${reward.icon}</span><span>${reward.name}</span><span>+${reward.value} 🪙</span>`;
+      item.innerHTML = `<img src="${iconUrl(reward.icon)}" alt=""><span>${reward.name}</span><span>+${reward.value} 🪙</span>`;
       reelEl.appendChild(item);
     }
     return winningIndex;
   }
 
   function renderOdds(rewardList) {
-    caseOdds.innerHTML = rewardList.map(r => `<div>${r.icon} ${r.name} — ${r.chance}%</div>`).join('');
+    caseOdds.innerHTML = rewardList.map(r => `<div><img src="${iconUrl(r.icon)}" style="width:20px;height:20px;vertical-align:middle;margin-right:4px;"> ${r.name} — ${r.chance}%</div>`).join('');
   }
 
   function animateReel(rewardList, winner, newBalance, resultText) {
@@ -936,115 +939,107 @@
   });
 
   const adminPanel = document.getElementById('adminPanel');
-const adminCloseBtn = document.getElementById('adminCloseBtn');
-const adminTargetId = document.getElementById('adminTargetId');
-const adminAmount = document.getElementById('adminAmount');
-const adminGiveBtn = document.getElementById('adminGiveBtn');
-const adminUsersList = document.getElementById('adminUsersList');
-const profileAdminBtn = document.getElementById('profileAdminBtn');
+  const adminCloseBtn = document.getElementById('adminCloseBtn');
+  const adminTargetId = document.getElementById('adminTargetId');
+  const adminAmount = document.getElementById('adminAmount');
+  const adminGiveBtn = document.getElementById('adminGiveBtn');
+  const adminUsersList = document.getElementById('adminUsersList');
+  const profileAdminBtn = document.getElementById('profileAdminBtn');
 
-if (profileAdminBtn) {
-  profileAdminBtn.addEventListener('click', () => {
-    adminPanel.style.display = 'block';
-    loadAdminUsers();
-    loadAdminStats();
-  });
-}
-
-adminCloseBtn.addEventListener('click', () => {
-  adminPanel.style.display = 'none';
-});
-
-async function loadAdminUsers() {
-  try {
-    const res = await fetch('/api/admin/users', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData })
-    });
-    const data = await res.json();
-    if (data.users) {
-      adminUsersList.innerHTML = data.users.map(u =>
-        `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
-          ID: ${u.telegram_id} — 🪙 ${u.coins}
-        </div>`
-      ).join('');
-    }
-  } catch (err) {
-    console.error('Ошибка загрузки пользователей:', err);
-  }
-}
-
-async function loadAdminStats() {
-  try {
-    const res = await fetch('/api/admin/stats', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData })
-    });
-    const data = await res.json();
-    if (data.totalUsers !== undefined) {
-      document.getElementById('statTotalUsers').textContent = data.totalUsers;
-      document.getElementById('statOnline').textContent = data.online;
-      document.getElementById('statCoins').textContent = data.totalCoins;
-    }
-  } catch (err) {
-    console.error('Ошибка загрузки статистики:', err);
-  }
-}
-
-adminGiveBtn.addEventListener('click', async () => {
-  const targetId = parseInt(adminTargetId.value);
-  const amount = parseInt(adminAmount.value);
-  if (!targetId || !amount) return alert('Введите ID и сумму');
-
-  try {
-    const res = await fetch('/api/admin/give', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData, targetId, amount })
-    });
-    const data = await res.json();
-    if (data.success) {
-      alert(`✅ Начислено ${amount} монет`);
+  if (profileAdminBtn) {
+    profileAdminBtn.addEventListener('click', () => {
+      adminPanel.style.display = 'block';
       loadAdminUsers();
-    } else {
-      alert('❌ ' + (data.error || 'Ошибка'));
-    }
-  } catch (err) {
-    alert('Ошибка соединения');
-  }
-});
-
-document.getElementById('adminResetBtn').addEventListener('click', async () => {
-  const targetId = parseInt(document.getElementById('adminResetId').value);
-  if (!targetId) return alert('Введите ID');
-
-  try {
-    const res = await fetch('/api/admin/reset-daily', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData, targetId })
+      loadAdminStats();
     });
-    const data = await res.json();
-    if (data.success) {
-      alert(`✅ Таймер сброшен для ID ${targetId}`);
-    } else {
-      alert('❌ ' + (data.error || 'Ошибка'));
-    }
-  } catch (err) {
-    alert('Ошибка соединения');
   }
-});
 
-// Загружаем статистику при открытии админки
-if (profileAdminBtn) {
-  const originalClick = profileAdminBtn.onclick;
-  profileAdminBtn.addEventListener('click', () => {
-    loadAdminStats();
+  adminCloseBtn.addEventListener('click', () => {
+    adminPanel.style.display = 'none';
   });
-}
-   
+
+  async function loadAdminUsers() {
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      if (data.users) {
+        adminUsersList.innerHTML = data.users.map(u =>
+          `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
+            ID: ${u.telegram_id} — 🪙 ${u.coins}
+          </div>`
+        ).join('');
+      }
+    } catch (err) {
+      console.error('Ошибка загрузки пользователей:', err);
+    }
+  }
+
+  async function loadAdminStats() {
+    try {
+      const res = await fetch('/api/admin/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      });
+      const data = await res.json();
+      if (data.totalUsers !== undefined) {
+        document.getElementById('statTotalUsers').textContent = data.totalUsers;
+        document.getElementById('statOnline').textContent = data.online;
+        document.getElementById('statCoins').textContent = data.totalCoins;
+      }
+    } catch (err) {
+      console.error('Ошибка загрузки статистики:', err);
+    }
+  }
+
+  adminGiveBtn.addEventListener('click', async () => {
+    const targetId = parseInt(adminTargetId.value);
+    const amount = parseInt(adminAmount.value);
+    if (!targetId || !amount) return alert('Введите ID и сумму');
+
+    try {
+      const res = await fetch('/api/admin/give', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData, targetId, amount })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`✅ Начислено ${amount} монет`);
+        loadAdminUsers();
+      } else {
+        alert('❌ ' + (data.error || 'Ошибка'));
+      }
+    } catch (err) {
+      alert('Ошибка соединения');
+    }
+  });
+
+  document.getElementById('adminResetBtn').addEventListener('click', async () => {
+    const targetId = parseInt(document.getElementById('adminResetId').value);
+    if (!targetId) return alert('Введите ID');
+
+    try {
+      const res = await fetch('/api/admin/reset-daily', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData, targetId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`✅ Таймер сброшен для ID ${targetId}`);
+      } else {
+        alert('❌ ' + (data.error || 'Ошибка'));
+      }
+    } catch (err) {
+      alert('Ошибка соединения');
+    }
+  });
+
   let dailyTimerInterval = null;
 
   async function checkDailyStatus() {
@@ -1121,7 +1116,6 @@ if (profileAdminBtn) {
     });
   }
 
-  // ========== АПГРЕЙД ==========
   const upgradeChance = document.getElementById('upgradeChance');
   const upgradeChanceLabel = document.getElementById('upgradeChanceLabel');
   const upgradeBet = document.getElementById('upgradeBet');
@@ -1192,7 +1186,6 @@ if (profileAdminBtn) {
     }
   });
 
-  // ========== КОНФЕТТИ ==========
   function launchConfetti() {
     const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff'];
     const count = 80;
