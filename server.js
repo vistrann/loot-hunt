@@ -311,6 +311,146 @@ app.post('/api/upgrade', async (req, res) => {
     } finally { client.release(); }
 });
 
+// ========== МИНЫ ==========
+
+app.post('/api/mines/start', async (req, res) => {
+    const { initData, bet, mines } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    if (!bet || bet < 1 || !mines || mines < 1 || mines > 24) {
+        return res.status(400).json({ error: 'Неверные параметры' });
+    }
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < bet) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [currentCoins - bet, userId]);
+        await client.query('COMMIT');
+
+        const field = Array(25).fill(false);
+        let placed = 0;
+        while (placed < mines) {
+            const idx = Math.floor(Math.random() * 25);
+            if (!field[idx]) {
+                field[idx] = true;
+                placed++;
+            }
+        }
+
+        res.json({ field, mines, bet });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в /api/mines/start:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
+app.post('/api/mines/cashout', async (req, res) => {
+    const { initData, bet, opened, mines } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    if (!bet || !opened || opened < 1 || !mines || mines < 1) {
+        return res.status(400).json({ error: 'Неверные параметры' });
+    }
+
+    const totalSafe = 25 - mines;
+    const multiplier = (totalSafe / (totalSafe - opened)) * 0.95;
+    const winAmount = Math.round(bet * multiplier);
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+
+        const newCoins = result.rows[0].coins + winAmount;
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
+        await client.query('COMMIT');
+
+        res.json({ winAmount, newBalance: newCoins });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в /api/mines/cashout:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
+// ========== МАГАЗИН ==========
+
+app.post('/api/shop/buy', async (req, res) => {
+    const { initData, item } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const prices = {
+        boost_upgrade: 50,
+        shield_mines: 100,
+        boost_coins: 200
+    };
+
+    if (!prices[item]) {
+        return res.status(400).json({ error: 'Неизвестный товар' });
+    }
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < prices[item]) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        await client.query(
+            `UPDATE users SET coins = coins - $1, ${item} = ${item} + 1 WHERE telegram_id = $2`,
+            [prices[item], userId]
+        );
+        await client.query('COMMIT');
+
+        res.json({ success: true });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в /api/shop/buy:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
+app.post('/api/shop/inventory', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    try {
+        const result = await pool.query(
+            'SELECT boost_upgrade, shield_mines, boost_coins FROM users WHERE telegram_id = $1',
+            [userId]
+        );
+        if (result.rows.length === 0) return res.json({ boost_upgrade: 0, shield_mines: 0, boost_coins: 0 });
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error('Ошибка в /api/shop/inventory:', err);
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
 // ========== АДМИН-API ==========
 
 app.post('/api/admin/users', async (req, res) => {
@@ -360,7 +500,6 @@ app.post('/api/admin/give', async (req, res) => {
     }
 });
 
-// Статистика для админ-панели
 app.post('/api/admin/stats', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -384,7 +523,6 @@ app.post('/api/admin/stats', async (req, res) => {
     }
 });
 
-// Сброс таймера ежедневного кейса
 app.post('/api/admin/reset-daily', async (req, res) => {
     const { initData, targetId } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -400,92 +538,6 @@ app.post('/api/admin/reset-daily', async (req, res) => {
     }
 });
 
-// ========== МИНЫ ==========
-
-// Начать игру — сгенерировать поле с минами
-app.post('/api/mines/start', async (req, res) => {
-    const { initData, bet, mines } = req.body;
-    if (!initData) return res.status(401).json({ error: 'Нет данных' });
-    const userId = getUserIdFromInitData(initData);
-    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
-
-    if (!bet || bet < 1 || !mines || mines < 1 || mines > 24) {
-        return res.status(400).json({ error: 'Неверные параметры' });
-    }
-
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
-        if (result.rows.length === 0) throw new Error('Юзер не найден');
-
-        const currentCoins = result.rows[0].coins;
-        if (currentCoins < bet) {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ error: 'Не хватает монет' });
-        }
-
-        // Списываем ставку
-        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [currentCoins - bet, userId]);
-        await client.query('COMMIT');
-
-        // Генерируем поле с минами (массив 25 булевых)
-        const field = Array(25).fill(false);
-        let placed = 0;
-        while (placed < mines) {
-            const idx = Math.floor(Math.random() * 25);
-            if (!field[idx]) {
-                field[idx] = true;
-                placed++;
-            }
-        }
-
-        // Сохраняем состояние игры в памяти (или можно в БД)
-        // Для простоты — возвращаем поле клиенту, но лучше хранить на сервере
-        // Пока сделаем простой вариант: клиент хранит поле, сервер только списывает ставку
-
-        res.json({ field, mines, bet });
-    } catch (err) {
-        await client.query('ROLLBACK');
-        console.error('Ошибка в /api/mines/start:', err);
-        res.status(500).json({ error: 'Ошибка сервера' });
-    } finally { client.release(); }
-});
-
-// Забрать выигрыш
-app.post('/api/mines/cashout', async (req, res) => {
-    const { initData, bet, opened, mines } = req.body;
-    if (!initData) return res.status(401).json({ error: 'Нет данных' });
-    const userId = getUserIdFromInitData(initData);
-    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
-
-    if (!bet || !opened || opened < 1 || !mines || mines < 1) {
-        return res.status(400).json({ error: 'Неверные параметры' });
-    }
-
-    // Множитель: чем больше открыто и чем больше мин, тем выше
-    const totalSafe = 25 - mines;
-    const multiplier = (totalSafe / (totalSafe - opened)) * 0.95;
-    const winAmount = Math.round(bet * multiplier);
-
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN');
-        const result = await client.query('SELECT coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
-        if (result.rows.length === 0) throw new Error('Юзер не найден');
-
-        const newCoins = result.rows[0].coins + winAmount;
-        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
-        await client.query('COMMIT');
-
-        res.json({ winAmount, newBalance: newCoins });
-    } catch (err) {
-        await client.query('ROLLBACK');
-        console.error('Ошибка в /api/mines/cashout:', err);
-        res.status(500).json({ error: 'Ошибка сервера' });
-    } finally { client.release(); }
-});
-
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`
@@ -498,6 +550,9 @@ app.listen(port, '0.0.0.0', async () => {
     `);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_bonus TIMESTAMP;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen TIMESTAMP;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS boost_upgrade INTEGER DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS shield_mines INTEGER DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS boost_coins INTEGER DEFAULT 0;`);
     console.log('База данных готова');
 
     const railwayUrl = process.env.RAILWAY_PUBLIC_DOMAIN;
