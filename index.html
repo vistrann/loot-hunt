@@ -510,6 +510,18 @@
           <button id="openRedCase" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999;">ОТКРЫТЬ</button>
         </div>
         <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
+          <div style="font-size: 40px;">🟢</div>
+          <h3>Зелёный кейс</h3>
+          <span class="price">Цена: 10 монет</span>
+          <button id="openGreenCase" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border-color: #88ee88;">ОТКРЫТЬ</button>
+        </div>
+        <div class="case-card" style="border-color: #ffd700; box-shadow: inset 0 0 20px #ffd70033;">
+          <div style="font-size: 40px;">🌟</div>
+          <h3>Кейс риска</h3>
+          <span class="price">Цена: 3 монеты</span>
+          <button id="openRiskCase" style="background: linear-gradient(180deg, #ffd700, #cc9900); color: #392509; border-color: #ffe7a0;">ОТКРЫТЬ</button>
+        </div>
+        <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
           <div style="font-size: 40px;">🎁</div>
           <h3>Ежедневный</h3>
           <span class="price">Бесплатно</span>
@@ -777,6 +789,29 @@
     { name: "Клубника", value: 100, chance: 1, icon: "🍓", rarity: "mythic" }
   ];
 
+  const greenRewards = [
+    { name: "Подсолнух", value: 1, chance: 20, icon: "🌻", rarity: "common" },
+    { name: "Лист", value: 1, chance: 20, icon: "🍃", rarity: "common" },
+    { name: "Лотос", value: 5, chance: 10, icon: "🪷", rarity: "rare" },
+    { name: "Лайм", value: 5, chance: 10, icon: "🍋‍🟩", rarity: "rare" },
+    { name: "Яблоко", value: 5, chance: 10, icon: "🍎", rarity: "rare" },
+    { name: "Зелёное сердце", value: 15, chance: 4, icon: "💚", rarity: "epic" },
+    { name: "Роза", value: 15, chance: 4, icon: "🌹", rarity: "epic" },
+    { name: "Гриб", value: 15, chance: 4, icon: "🍄", rarity: "epic" },
+    { name: "Кактус", value: 15, chance: 3, icon: "🌵", rarity: "epic" },
+    { name: "Перец", value: 15, chance: 3, icon: "🌶️", rarity: "epic" },
+    { name: "Манго", value: 50, chance: 1, icon: "🥭", rarity: "legendary" },
+    { name: "Персик", value: 50, chance: 0.5, icon: "🍑", rarity: "legendary" },
+    { name: "Помидор", value: 50, chance: 0.5, icon: "🍅", rarity: "legendary" },
+    { name: "Лягушка", value: 100, chance: 0.25, icon: "🐸", rarity: "mythic" },
+    { name: "Ананас", value: 100, chance: 0.25, icon: "🍍", rarity: "mythic" }
+  ];
+
+  const riskRewards = [
+    { name: "Какашка", value: 0, chance: 99, icon: "💩", rarity: "common" },
+    { name: "Сияющая звезда", value: 500, chance: 1, icon: "🌟", rarity: "mythic" }
+  ];
+
   const dailyRewards = [
     { name: "1 монета", value: 1, chance: 40, icon: "🪙", rarity: "common" },
     { name: "5 монет", value: 5, chance: 35, icon: "💰", rarity: "common" },
@@ -869,6 +904,21 @@
       box.classList.remove('green');
       box.classList.add('red');
       label.textContent = 'КРАСНЫЙ';
+    } else if (type === 'green') {
+      caseModalTitle.textContent = '🟢 Зелёный кейс';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 10 МОНЕТ';
+      caseOpenBtn.disabled = false;
+      caseOpenBtn.onclick = () => openCase('green', '/api/open-green-case', 10, greenRewards);
+      box.classList.remove('red');
+      box.classList.add('green');
+      label.textContent = 'ЗЕЛЁНЫЙ';
+    } else if (type === 'risk') {
+      caseModalTitle.textContent = '🌟 Кейс риска';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 3 МОНЕТЫ';
+      caseOpenBtn.disabled = false;
+      caseOpenBtn.onclick = () => openCase('risk', '/api/open-risk-case', 3, riskRewards);
+      box.classList.remove('red', 'green');
+      label.textContent = 'РИСК';
     } else if (type === 'daily') {
       caseModalTitle.textContent = '🎁 Ежедневный кейс';
       caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО';
@@ -882,6 +932,8 @@
 
   document.getElementById('openBlueCase').addEventListener('click', () => openCaseModal('blue'));
   document.getElementById('openRedCase').addEventListener('click', () => openCaseModal('red'));
+  document.getElementById('openGreenCase').addEventListener('click', () => openCaseModal('green'));
+  document.getElementById('openRiskCase').addEventListener('click', () => openCaseModal('risk'));
   document.getElementById('dailyBtn').addEventListener('click', () => openCaseModal('daily'));
 
   caseCloseBtn.addEventListener('click', () => {
@@ -1204,7 +1256,6 @@
     });
   }
 
-  // ========== АПГРЕЙД ==========
   const upgradeModal = document.getElementById('upgradeModal');
   const closeUpgradeBtn = document.getElementById('closeUpgradeBtn');
   const upgradeChance = document.getElementById('upgradeChance');
@@ -1285,7 +1336,6 @@
     }
   });
 
-  // ========== МИНЫ ==========
   const minesModal = document.getElementById('minesModal');
   const closeMinesBtn = document.getElementById('closeMinesBtn');
   const minesBet = document.getElementById('minesBet');
@@ -1432,7 +1482,6 @@
     }
   });
 
-  // ========== МАГАЗИН ==========
   document.querySelectorAll('.shop-buy-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const item = btn.dataset.item;
@@ -1473,7 +1522,6 @@
     } catch (err) {}
   }
 
-  // ========== КОНФЕТТИ ==========
   function launchConfetti() {
     const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff'];
     const count = 80;
@@ -1495,4 +1543,4 @@
   }
 </script>
 </body>
-         </html>
+</html>
