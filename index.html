@@ -1045,24 +1045,6 @@ if (profileAdminBtn) {
   });
 }
    
-    try {
-      const res = await fetch('/api/admin/give', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg.initData, targetId, amount })
-      });
-      const data = await res.json();
-      if (data.success) {
-        alert(`✅ Начислено ${amount} монет`);
-        loadAdminUsers();
-      } else {
-        alert('❌ ' + (data.error || 'Ошибка'));
-      }
-    } catch (err) {
-      alert('Ошибка соединения');
-    }
-  });
-
   let dailyTimerInterval = null;
 
   async function checkDailyStatus() {
