@@ -533,6 +533,32 @@
         <button id="upgradeBtn" style="width: 100%; margin-top: 10px;">КРУТИТЬ</button>
         <p id="upgradeResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
       </div>
+     <h2 style="margin-top: 40px;">💣 Мины</h2>
+
+<div style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
+  <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+    <div style="flex: 1;">
+      <label style="color: #b9c4df; font-size: 13px;">Ставка:</label>
+      <input id="minesBet" type="number" min="1" value="10" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+    </div>
+    <div style="flex: 1;">
+      <label style="color: #b9c4df; font-size: 13px;">Мин:</label>
+      <select id="minesCount" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
+        <option value="1">1</option>
+        <option value="3" selected>3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="minesStartBtn" style="width: 100%; margin-bottom: 10px;">НАЧАТЬ</button>
+  <button id="minesCashoutBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff; display: none;">ЗАБРАТЬ</button>
+
+  <div id="minesField" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 15px;"></div>
+
+  <p id="minesResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
+</div>
     </section>
 
     <section id="tab-cases" class="tab-content">
@@ -581,37 +607,6 @@
         <button id="tiktokTaskBtn" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999; width: 100%;">📤 Отправить скриншот боту</button>
       </div>
     </section>
-
-   <section id="tab-mines" class="tab-content" style="display: none;">
-  <h2>💣 Мины</h2>
-
-  <div style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px;">
-    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-      <div style="flex: 1;">
-        <label style="color: #b9c4df; font-size: 13px;">Ставка:</label>
-        <input id="minesBet" type="number" min="1" value="10" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-      </div>
-      <div style="flex: 1;">
-        <label style="color: #b9c4df; font-size: 13px;">Мин:</label>
-        <select id="minesCount" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
-          <option value="1">1</option>
-          <option value="3" selected>3</option>
-          <option value="5">5</option>
-          <option value="10">10</option>
-        </select>
-      </div>
-    </div>
-
-    <button id="minesStartBtn" style="width: 100%; margin-bottom: 10px;">НАЧАТЬ</button>
-    <button id="minesCashoutBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff; display: none;">ЗАБРАТЬ</button>
-
-    <div id="minesField" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 15px;">
-      <!-- 25 клеток -->
-    </div>
-
-    <p id="minesResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
-  </div>
-</section>
    
     <section id="tab-profile" class="tab-content" style="display: none;">
       <h2>Профиль</h2>
@@ -628,7 +623,6 @@
     <button class="nav-btn active" data-tab="tab-cases">Кейсы</button>
     <button class="nav-btn" data-tab="tab-tasks">Задания</button>
     <button class="nav-btn" data-tab="tab-profile">Профиль</button>
-   <button class="nav-btn" data-tab="tab-mines">Мины</button>
   </nav>
 
   <div id="depositModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center;">
