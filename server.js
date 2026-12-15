@@ -365,7 +365,17 @@ app.post('/api/upgrade', async (req, res) => {
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [Math.round(newCoins), userId]);
         await client.query('COMMIT');
 
-        res.json({ win, roll, multiplier, newBalance: Math.round(newCoins) });
+        // Генерируем угол стрелки на сервере, чтобы он точно совпадал с результатом
+let angle;
+if (win) {
+    // Выигрыш: угол внутри зелёной зоны (0..chance% от 360°)
+    angle = Math.random() * (chance / 100) * 360;
+} else {
+    // Проигрыш: угол в серой зоне (chance%..100%)
+    angle = (chance / 100) * 360 + Math.random() * ((100 - chance) / 100) * 360;
+}
+
+res.json({ win, roll, multiplier, newBalance: Math.round(newCoins), angle });
     } catch (err) {
         await client.query('ROLLBACK');
         console.error('Ошибка в /api/upgrade:', err);
