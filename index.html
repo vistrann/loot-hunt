@@ -936,50 +936,45 @@
   });
 
   const adminPanel = document.getElementById('adminPanel');
-  const adminCloseBtn = document.getElementById('adminCloseBtn');
-  const adminTargetId = document.getElementById('adminTargetId');
-  const adminAmount = document.getElementById('adminAmount');
-  const adminGiveBtn = document.getElementById('adminGiveBtn');
-  const adminUsersList = document.getElementById('adminUsersList');
-  const profileAdminBtn = document.getElementById('profileAdminBtn');
+const adminCloseBtn = document.getElementById('adminCloseBtn');
+const adminTargetId = document.getElementById('adminTargetId');
+const adminAmount = document.getElementById('adminAmount');
+const adminGiveBtn = document.getElementById('adminGiveBtn');
+const adminUsersList = document.getElementById('adminUsersList');
+const profileAdminBtn = document.getElementById('profileAdminBtn');
 
-  if (profileAdminBtn) {
-    profileAdminBtn.addEventListener('click', () => {
-      adminPanel.style.display = 'block';
-      loadAdminUsers();
-    });
-  }
-
-  adminCloseBtn.addEventListener('click', () => {
-    adminPanel.style.display = 'none';
+if (profileAdminBtn) {
+  profileAdminBtn.addEventListener('click', () => {
+    adminPanel.style.display = 'block';
+    loadAdminUsers();
+    loadAdminStats();
   });
+}
 
-  async function loadAdminUsers() {
-    try {
-      const res = await fetch('/api/admin/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg.initData })
-      });
-      const data = await res.json();
-      if (data.users) {
-        adminUsersList.innerHTML = data.users.map(u =>
-          `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
-            ID: ${u.telegram_id} — 🪙 ${u.coins}
-          </div>`
-        ).join('');
-      }
-    } catch (err) {
-      console.error('Ошибка загрузки пользователей:', err);
+adminCloseBtn.addEventListener('click', () => {
+  adminPanel.style.display = 'none';
+});
+
+async function loadAdminUsers() {
+  try {
+    const res = await fetch('/api/admin/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+    const data = await res.json();
+    if (data.users) {
+      adminUsersList.innerHTML = data.users.map(u =>
+        `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
+          ID: ${u.telegram_id} — 🪙 ${u.coins}
+        </div>`
+      ).join('');
     }
+  } catch (err) {
+    console.error('Ошибка загрузки пользователей:', err);
   }
+}
 
-  adminGiveBtn.addEventListener('click', async () => {
-    const targetId = parseInt(adminTargetId.value);
-    const amount = parseInt(adminAmount.value);
-    if (!targetId || !amount) return alert('Введите ID и сумму');
-
-   // Статистика
 async function loadAdminStats() {
   try {
     const res = await fetch('/api/admin/stats', {
@@ -998,7 +993,29 @@ async function loadAdminStats() {
   }
 }
 
-// Сброс таймера
+adminGiveBtn.addEventListener('click', async () => {
+  const targetId = parseInt(adminTargetId.value);
+  const amount = parseInt(adminAmount.value);
+  if (!targetId || !amount) return alert('Введите ID и сумму');
+
+  try {
+    const res = await fetch('/api/admin/give', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData, targetId, amount })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`✅ Начислено ${amount} монет`);
+      loadAdminUsers();
+    } else {
+      alert('❌ ' + (data.error || 'Ошибка'));
+    }
+  } catch (err) {
+    alert('Ошибка соединения');
+  }
+});
+
 document.getElementById('adminResetBtn').addEventListener('click', async () => {
   const targetId = parseInt(document.getElementById('adminResetId').value);
   if (!targetId) return alert('Введите ID');
