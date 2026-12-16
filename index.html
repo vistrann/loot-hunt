@@ -141,6 +141,12 @@
           <span class="price">Цена: 12 монет</span>
           <button id="openElementalCase" style="background: linear-gradient(180deg, #00d4ff, #0077aa); color: #fff; border-color: #88eeff;">ОТКРЫТЬ</button>
         </div>
+       <div class="case-card" style="border-color: #ff9900; box-shadow: inset 0 0 20px #ff990033;">
+  <div style="font-size: 40px;">🐾</div>
+  <h3>Зоокейс</h3>
+  <span class="price">Цена: 12 монет</span>
+  <button id="openZooCase" style="background: linear-gradient(180deg, #ffb347, #cc7a00); color: #392509; border-color: #ffe7a0;">ОТКРЫТЬ</button>
+</div>
       </div>
     </section>
 
@@ -412,6 +418,28 @@
     { name: "Гриб", value: 50, chance: 5, icon: "🍄", rarity: "epic" }
   ];
 
+ const zooRewards = [
+  { name: "Кошка", value: 1, chance: 20, icon: "🐱", rarity: "common" },
+  { name: "Собака", value: 1, chance: 20, icon: "🐶", rarity: "common" },
+  { name: "Хомяк", value: 1, chance: 10, icon: "🐹", rarity: "common" },
+  { name: "Мышь", value: 5, chance: 8, icon: "🐭", rarity: "rare" },
+  { name: "Лиса", value: 5, chance: 7, icon: "🦊", rarity: "rare" },
+  { name: "Корова", value: 5, chance: 5, icon: "🐮", rarity: "rare" },
+  { name: "Цыпа", value: 5, chance: 5, icon: "🐤", rarity: "rare" },
+  { name: "Змея", value: 15, chance: 4, icon: "🐍", rarity: "epic" },
+  { name: "Крокодил", value: 15, chance: 3, icon: "🐊", rarity: "epic" },
+  { name: "Черепашка", value: 15, chance: 2, icon: "🐢", rarity: "epic" },
+  { name: "Медведь", value: 15, chance: 2, icon: "🐻", rarity: "epic" },
+  { name: "Попугай", value: 15, chance: 2, icon: "🦜", rarity: "epic" },
+  { name: "Конь", value: 50, chance: 1, icon: "🐴", rarity: "legendary" },
+  { name: "Кабан", value: 50, chance: 0.5, icon: "🐗", rarity: "legendary" },
+  { name: "Коала", value: 50, chance: 0.3, icon: "🐨", rarity: "legendary" },
+  { name: "Козёл", value: 50, chance: 0.2, icon: "🐐", rarity: "legendary" },
+  { name: "Лягушка", value: 100, chance: 0.3, icon: "🐸", rarity: "mythic" },
+  { name: "Единорог", value: 100, chance: 0.1, icon: "🦄", rarity: "mythic" },
+  { name: "Дракон", value: 100, chance: 0.1, icon: "🐉", rarity: "mythic" }
+];
+
   const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
   tg.expand();
 
@@ -527,7 +555,14 @@
       box.classList.remove('red');
       box.classList.add('green');
       label.textContent = 'БОНУС';
-    }
+    } else if (type === 'zoo') {
+  caseModalTitle.textContent = '🐾 Зоокейс';
+  caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 12 МОНЕТ';
+  caseOpenBtn.disabled = false;
+  caseOpenBtn.onclick = () => openCase('zoo', '/api/open-zoo-case', 12, zooRewards);
+  box.classList.remove('red', 'green');
+  label.textContent = 'ЗОО';
+  }
   }
 
   document.getElementById('openBlueCase').addEventListener('click', () => openCaseModal('blue'));
@@ -536,6 +571,7 @@
   document.getElementById('openRiskCase').addEventListener('click', () => openCaseModal('risk'));
   document.getElementById('openElementalCase').addEventListener('click', () => openCaseModal('elemental'));
   document.getElementById('dailyBtn').addEventListener('click', () => openCaseModal('daily'));
+ document.getElementById('openZooCase').addEventListener('click', () => openCaseModal('zoo'));
 
   caseCloseBtn.addEventListener('click', () => {
     caseModal.style.display = 'none';
