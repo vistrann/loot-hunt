@@ -6,458 +6,65 @@
 <title>Охота за лутом</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 35px 16px;
-    color: #f7f8ff;
-    font-family: Arial, sans-serif;
-    text-align: center;
-    background:
-      radial-gradient(ellipse at 50% 0%, #26345d 0%, #111729 45%, #090d18 100%);
-  }
-
-  h1 {
-    margin: 4px 0 10px;
-    font-size: clamp(28px, 6vw, 42px);
-    text-shadow: 0 3px 18px #55aaff55;
-  }
-
-  .balance {
-    display: inline-block;
-    padding: 10px 18px;
-    border: 1px solid #ffffff22;
-    border-radius: 999px;
-    background: #ffffff0d;
-    color: #ffe28a;
-    font-size: 18px;
-    font-weight: bold;
-  }
-
-  .game {
-    width: min(760px, 100%);
-    margin: 30px auto;
-    padding: 26px 20px 24px;
-    overflow: hidden;
-    border: 1px solid #8da9ff33;
-    border-radius: 22px;
-    background: linear-gradient(145deg, #1b2440, #11182b);
-    box-shadow: 0 20px 60px #0008, inset 0 1px #ffffff12;
-  }
-
-  .game h2 {
-    margin: 0 0 8px;
-    font-size: 25px;
-  }
-
-  .description {
-    margin: 0 0 20px;
-    color: #b9c4df;
-  }
-
-  .stage {
-    position: relative;
-    height: 210px;
-    margin: 0 auto 22px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    perspective: 800px;
-  }
-
-  .glow {
-    position: absolute;
-    width: 250px;
-    height: 120px;
-    bottom: 14px;
-    border-radius: 50%;
-    background: #348cff33;
-    filter: blur(30px);
-  }
-
-  .case-3d {
-    position: relative;
-    width: 190px;
-    height: 130px;
-    transform-style: preserve-3d;
-    transform: rotateX(-8deg) rotateY(-24deg);
-    transition: transform 0.8s cubic-bezier(.2,.8,.2,1);
-    filter: drop-shadow(0 20px 14px #0008);
-  }
-
-  .case-front {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border: 3px solid #ffe08a;
-    border-radius: 13px;
-    background: linear-gradient(145deg, #38b9ff, #1553b6 70%, #102b6d);
-    box-shadow: inset 0 0 25px #d9f3ff55;
-    transform: translateZ(32px);
-  }
-
-  .case-front::before {
-    content: "";
-    position: absolute;
-    inset: 9px;
-    border: 1px solid #ffffff66;
-    border-radius: 8px;
-  }
-
-  .case-front::after {
-    content: "";
-    position: absolute;
-    width: 65px;
-    height: 180px;
-    top: -25px;
-    left: -95px;
-    background: linear-gradient(90deg, transparent, #ffffff66, transparent);
-    transform: rotate(25deg);
-  }
-
-  .case-label {
-    position: relative;
-    z-index: 1;
-    padding: 9px 14px;
-    border: 2px solid #ffe08a;
-    border-radius: 9px;
-    background: #102b6ddd;
-    color: #fff1b7;
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-shadow: 0 2px 4px #0008;
-  }
-
-  .case-side {
-    position: absolute;
-    top: 0;
-    right: -32px;
-    width: 32px;
-    height: 130px;
-    border: 3px solid #d49b38;
-    border-left: 0;
-    border-radius: 0 9px 9px 0;
-    background: linear-gradient(90deg, #17458d, #0b2458);
-    transform: rotateY(90deg);
-    transform-origin: left;
-  }
-
-  .case-top {
-    position: absolute;
-    left: 0;
-    top: -32px;
-    width: 190px;
-    height: 32px;
-    border: 3px solid #ffe08a;
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    background: linear-gradient(90deg, #68d1ff, #2876d5);
-    transform: rotateX(90deg);
-    transform-origin: bottom;
-  }
-
-  .case-3d.opening {
-    animation: caseShake 0.22s linear infinite;
-  }
-
-  .case-3d.opened {
-    transform: rotateX(-15deg) rotateY(335deg) translateY(-8px) scale(1.06);
-  }
-
-  @keyframes caseShake {
-    0%, 100% { transform: rotateX(-8deg) rotateY(-24deg) translateX(0); }
-    25% { transform: rotateX(-8deg) rotateY(-20deg) translateX(-5px); }
-    75% { transform: rotateX(-8deg) rotateY(-28deg) translateX(5px); }
-  }
-
-  .roulette {
-    position: relative;
-    width: 100%;
-    height: 116px;
-    margin: 0 auto 20px;
-    overflow: hidden;
-    border: 1px solid #ffffff26;
-    border-radius: 13px;
-    background: #090e1c;
-    box-shadow: inset 0 0 24px #000b;
-  }
-
-  .roulette::before,
-  .roulette::after {
-    content: "";
-    position: absolute;
-    z-index: 3;
-    top: 0;
-    width: 55px;
-    height: 100%;
-    pointer-events: none;
-  }
-
-  .roulette::before {
-    left: 0;
-    background: linear-gradient(90deg, #090e1c, transparent);
-  }
-
-  .roulette::after {
-    right: 0;
-    background: linear-gradient(270deg, #090e1c, transparent);
-  }
-
-  .marker {
-    position: absolute;
-    z-index: 4;
-    top: 0;
-    left: 50%;
-    height: 100%;
-    border-left: 3px solid #fff0a6;
-    filter: drop-shadow(0 0 6px #ffd84a);
-  }
-
-  .marker::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -7px;
-    border-top: 11px solid #fff0a6;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-  }
-
-  .reel {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    will-change: transform;
-  }
-
-  .item {
-    width: 96px;
-    height: 84px;
-    flex: 0 0 96px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    border: 1px solid #ffffff20;
-    border-radius: 10px;
-    background: linear-gradient(145deg, #222c46, #151c30);
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-  }
-
-  .item .icon {
-    font-size: 28px;
-    line-height: 1;
-  }
-
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 35px 16px; color: #f7f8ff; font-family: Arial, sans-serif; text-align: center; background: radial-gradient(ellipse at 50% 0%, #26345d 0%, #111729 45%, #090d18 100%); }
+  h1 { margin: 4px 0 10px; font-size: clamp(28px, 6vw, 42px); text-shadow: 0 3px 18px #55aaff55; }
+  .balance { display: inline-block; padding: 10px 18px; border: 1px solid #ffffff22; border-radius: 999px; background: #ffffff0d; color: #ffe28a; font-size: 18px; font-weight: bold; }
+  .game { width: min(760px, 100%); margin: 30px auto; padding: 26px 20px 24px; overflow: hidden; border: 1px solid #8da9ff33; border-radius: 22px; background: linear-gradient(145deg, #1b2440, #11182b); box-shadow: 0 20px 60px #0008, inset 0 1px #ffffff12; }
+  .game h2 { margin: 0 0 8px; font-size: 25px; }
+  .description { margin: 0 0 20px; color: #b9c4df; }
+  .stage { position: relative; height: 210px; margin: 0 auto 22px; display: flex; justify-content: center; align-items: center; perspective: 800px; }
+  .glow { position: absolute; width: 250px; height: 120px; bottom: 14px; border-radius: 50%; background: #348cff33; filter: blur(30px); }
+  .case-3d { position: relative; width: 190px; height: 130px; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(-24deg); transition: transform 0.8s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 20px 14px #0008); }
+  .case-front { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border: 3px solid #ffe08a; border-radius: 13px; background: linear-gradient(145deg, #38b9ff, #1553b6 70%, #102b6d); box-shadow: inset 0 0 25px #d9f3ff55; transform: translateZ(32px); }
+  .case-front::before { content: ""; position: absolute; inset: 9px; border: 1px solid #ffffff66; border-radius: 8px; }
+  .case-front::after { content: ""; position: absolute; width: 65px; height: 180px; top: -25px; left: -95px; background: linear-gradient(90deg, transparent, #ffffff66, transparent); transform: rotate(25deg); }
+  .case-label { position: relative; z-index: 1; padding: 9px 14px; border: 2px solid #ffe08a; border-radius: 9px; background: #102b6ddd; color: #fff1b7; font-size: 20px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 2px 4px #0008; }
+  .case-side { position: absolute; top: 0; right: -32px; width: 32px; height: 130px; border: 3px solid #d49b38; border-left: 0; border-radius: 0 9px 9px 0; background: linear-gradient(90deg, #17458d, #0b2458); transform: rotateY(90deg); transform-origin: left; }
+  .case-top { position: absolute; left: 0; top: -32px; width: 190px; height: 32px; border: 3px solid #ffe08a; border-bottom: 0; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, #68d1ff, #2876d5); transform: rotateX(90deg); transform-origin: bottom; }
+  .case-3d.opening { animation: caseShake 0.22s linear infinite; }
+  .case-3d.opened { transform: rotateX(-15deg) rotateY(335deg) translateY(-8px) scale(1.06); }
+  @keyframes caseShake { 0%, 100% { transform: rotateX(-8deg) rotateY(-24deg) translateX(0); } 25% { transform: rotateX(-8deg) rotateY(-20deg) translateX(-5px); } 75% { transform: rotateX(-8deg) rotateY(-28deg) translateX(5px); } }
+  .roulette { position: relative; width: 100%; height: 116px; margin: 0 auto 20px; overflow: hidden; border: 1px solid #ffffff26; border-radius: 13px; background: #090e1c; box-shadow: inset 0 0 24px #000b; }
+  .roulette::before, .roulette::after { content: ""; position: absolute; z-index: 3; top: 0; width: 55px; height: 100%; pointer-events: none; }
+  .roulette::before { left: 0; background: linear-gradient(90deg, #090e1c, transparent); }
+  .roulette::after { right: 0; background: linear-gradient(270deg, #090e1c, transparent); }
+  .marker { position: absolute; z-index: 4; top: 0; left: 50%; height: 100%; border-left: 3px solid #fff0a6; filter: drop-shadow(0 0 6px #ffd84a); }
+  .marker::before { content: ""; position: absolute; top: 0; left: -7px; border-top: 11px solid #fff0a6; border-left: 6px solid transparent; border-right: 6px solid transparent; }
+  .reel { position: absolute; top: 0; left: 0; height: 100%; display: flex; align-items: center; gap: 8px; will-change: transform; }
+  .item { width: 96px; height: 84px; flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #ffffff20; border-radius: 10px; background: linear-gradient(145deg, #222c46, #151c30); color: white; font-size: 12px; font-weight: bold; }
+  .item .icon { font-size: 28px; line-height: 1; }
   .item.common { border-bottom: 3px solid #9da9bd; }
   .item.rare { border-bottom: 3px solid #43aaff; }
   .item.epic { border-bottom: 3px solid #bd68ff; }
-  .item.legendary {
-    border-bottom: 3px solid #ffc83d;
-    box-shadow: inset 0 0 15px #ffbb2430;
-  }
-  .item.mythic {
-    border-bottom: 3px solid #ff00ff;
-    box-shadow: inset 0 0 20px #ff00ff66;
-    background: linear-gradient(145deg, #3a1a4a, #1a0a2a);
-  }
-
-  .controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  button {
-    padding: 13px 24px;
-    border: 1px solid #ffe7a0;
-    border-radius: 10px;
-    background: linear-gradient(180deg, #ffe28a, #f0a92e);
-    color: #392509;
-    font-size: 16px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 5px 0 #9a5c16, 0 10px 24px #f5b52c33;
-    transition: transform .15s, filter .15s;
-  }
-
-  button:hover:not(:disabled) {
-    filter: brightness(1.08);
-    transform: translateY(-2px);
-  }
-
-  button:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #9a5c16;
-  }
-
-  button:disabled {
-    opacity: .6;
-    cursor: wait;
-  }
-
-  .price {
-    color: #c6d0e8;
-    font-size: 14px;
-  }
-
-  .result {
-    min-height: 28px;
-    margin: 18px 0 0;
-    color: #ffe28a;
-    font-size: 18px;
-    font-weight: bold;
-  }
-
-  .odds {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #ffffff18;
-    color: #aebbd7;
-    font-size: 13px;
-    line-height: 1.8;
-  }
-
+  .item.legendary { border-bottom: 3px solid #ffc83d; box-shadow: inset 0 0 15px #ffbb2430; }
+  .item.mythic { border-bottom: 3px solid #ff00ff; box-shadow: inset 0 0 20px #ff00ff66; background: linear-gradient(145deg, #3a1a4a, #1a0a2a); }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+  button { padding: 13px 24px; border: 1px solid #ffe7a0; border-radius: 10px; background: linear-gradient(180deg, #ffe28a, #f0a92e); color: #392509; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #9a5c16, 0 10px 24px #f5b52c33; transition: transform .15s, filter .15s; }
+  button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+  button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #9a5c16; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .price { color: #c6d0e8; font-size: 14px; }
+  .result { min-height: 28px; margin: 18px 0 0; color: #ffe28a; font-size: 18px; font-weight: bold; }
+  .odds { margin-top: 20px; padding-top: 16px; border-top: 1px solid #ffffff18; color: #aebbd7; font-size: 13px; line-height: 1.8; }
   .odds strong { color: #f3f5ff; }
-
-  .case-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 20px 0;
-  }
-  .case-card {
-    padding: 15px;
-    border-radius: 16px;
-    border: 1px solid #ffffff22;
-    background: #11182b;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+  .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+  .case-card { padding: 15px; border-radius: 16px; border: 1px solid #ffffff22; background: #11182b; display: flex; flex-direction: column; align-items: center; }
   .case-card.blue { border-color: #348cff; box-shadow: inset 0 0 20px #348cff33; }
   .case-card.red { border-color: #ff5555; box-shadow: inset 0 0 20px #ff555533; }
   .case-card h3 { margin: 0 0 10px; font-size: 18px; }
   .case-card .price { margin-bottom: 10px; font-size: 13px; }
-
-  .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 10px 16px;
-    background: #0c1121;
-    border-bottom: 1px solid #ffffff11;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .balance-pill {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: #1b2440;
-    border: 1px solid #ffffff22;
-    font-weight: bold;
-    font-size: 18px;
-  }
-  .btn-top-deposit {
-    padding: 8px 18px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #6a7bff, #4e5eff);
-    color: #fff;
-    border: none;
-    box-shadow: 0 3px 0 #2a3aaa;
-    font-size: 14px;
-  }
-
-  .content {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 15px 16px 90px;
-  }
-
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-around;
-    background: #141c33;
-    border-top: 1px solid #ffffff22;
-    padding: 8px 0;
-    z-index: 200;
-  }
-  .nav-btn {
-    background: transparent;
-    border: none;
-    color: #8a97b8;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: none;
-    padding: 8px 14px;
-    border-radius: 999px;
-  }
-  .nav-btn.active {
-    color: #fff;
-    background: #2a375e;
-  }
-
-  @media (max-width: 600px) {
-    .case-grid { grid-template-columns: 1fr 1fr !important; }
-    .case-card { padding: 10px; }
-    .case-card h3 { font-size: 15px; }
-    .case-card button { padding: 10px 12px; font-size: 14px; }
-    .top-bar { flex-wrap: wrap; padding: 8px; }
-    .balance-pill { font-size: 15px; padding: 6px 10px; }
-    .btn-top-deposit { padding: 6px 12px; font-size: 13px; }
-    .content { padding: 10px 10px 80px; }
-    body { overflow-x: hidden; }
-  }
-
-  .confetti-piece {
-    position: fixed;
-    top: -20px;
-    width: 10px;
-    height: 10px;
-    z-index: 99999;
-    pointer-events: none;
-    animation: confettiFall linear forwards;
-  }
-  @keyframes confettiFall {
-    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-  }
-
-  .beta-warning {
-    background: #5a3a00;
-    color: #ffe28a;
-    border: 1px solid #ffca3a;
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 12px;
-    margin: 10px auto 0;
-    max-width: 500px;
-  }
+  .top-bar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; background: #0c1121; border-bottom: 1px solid #ffffff11; position: sticky; top: 0; z-index: 100; }
+  .balance-pill { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #1b2440; border: 1px solid #ffffff22; font-weight: bold; font-size: 18px; }
+  .btn-top-deposit { padding: 8px 18px; border-radius: 999px; background: linear-gradient(180deg, #6a7bff, #4e5eff); color: #fff; border: none; box-shadow: 0 3px 0 #2a3aaa; font-size: 14px; }
+  .content { max-width: 760px; margin: 0 auto; padding: 15px 16px 90px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-around; background: #141c33; border-top: 1px solid #ffffff22; padding: 8px 0; z-index: 200; }
+  .nav-btn { background: transparent; border: none; color: #8a97b8; font-size: 14px; font-weight: 600; box-shadow: none; padding: 8px 14px; border-radius: 999px; }
+  .nav-btn.active { color: #fff; background: #2a375e; }
+  @media (max-width: 600px) { .case-grid { grid-template-columns: 1fr 1fr !important; } .case-card { padding: 10px; } .case-card h3 { font-size: 15px; } .case-card button { padding: 10px 12px; font-size: 14px; } .top-bar { flex-wrap: wrap; padding: 8px; } .balance-pill { font-size: 15px; padding: 6px 10px; } .btn-top-deposit { padding: 6px 12px; font-size: 13px; } .content { padding: 10px 10px 80px; } body { overflow-x: hidden; } }
+  .confetti-piece { position: fixed; top: -20px; width: 10px; height: 10px; z-index: 99999; pointer-events: none; animation: confettiFall linear forwards; }
+  @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+  .beta-warning { background: #5a3a00; color: #ffe28a; border: 1px solid #ffca3a; padding: 8px 12px; border-radius: 10px; font-size: 12px; margin: 10px auto 0; max-width: 500px; }
 </style>
 </head>
 
@@ -472,14 +79,13 @@
   </header>
 
   <div class="beta-warning">
-  ⚠️ Игра в бета-режиме: возможны баги. Апгрейд может показывать результат с погрешностью.<br>
-  🛒 Бусты из магазина (апгрейд и щит от мин) пока не работают — не покупайте их до обновления.
+    ⚠️ Игра в бета-режиме: возможны баги. Апгрейд может показывать результат с погрешностью.<br>
+    🛒 Бусты из магазина (апгрейд и щит от мин) пока не работают — не покупайте их до обновления.
   </div>
- 
+
   <main class="content">
     <section id="tab-games" class="tab-content" style="display: none;">
       <h2>🎮 Игры</h2>
-
       <div class="case-grid">
         <div class="case-card" style="border-color: #ffe28a; box-shadow: inset 0 0 20px #ffe28a33;">
           <div style="font-size: 40px;">🎰</div>
@@ -519,7 +125,7 @@
         <div class="case-card" style="border-color: #ffd700; box-shadow: inset 0 0 20px #ffd70033;">
           <div style="font-size: 40px;">🌟</div>
           <h3>Кейс риска</h3>
-          <span class="price">Цена: 15 монет</span>
+          <span class="price">Цена: 10 монет</span>
           <button id="openRiskCase" style="background: linear-gradient(180deg, #ffd700, #cc9900); color: #392509; border-color: #ffe7a0;">ОТКРЫТЬ</button>
         </div>
         <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
@@ -529,35 +135,33 @@
           <div id="dailyTimer" style="font-size: 12px; color: #88ee88; margin-bottom: 6px;"></div>
           <button id="dailyBtn" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border-color: #88ee88;">ОТКРЫТЬ</button>
         </div>
+        <div class="case-card" style="border-color: #00d4ff; box-shadow: inset 0 0 20px #00d4ff33;">
+          <div style="font-size: 40px;">🌪️</div>
+          <h3>Элементальный</h3>
+          <span class="price">Цена: 12 монет</span>
+          <button id="openElementalCase" style="background: linear-gradient(180deg, #00d4ff, #0077aa); color: #fff; border-color: #88eeff;">ОТКРЫТЬ</button>
+        </div>
       </div>
     </section>
 
     <section id="tab-tasks" class="tab-content" style="display: none;">
       <h2>Задания</h2>
-
       <div class="task-card" style="background: #11182b; padding: 20px; border-radius: 16px; margin-top: 20px; border: 1px solid #8da9ff33;">
         <h3 style="color: #ffe28a; margin-top: 0;">📱 Реклама в TikTok</h3>
         <p style="color: #b9c4df; font-size: 14px;">Сними видео с нашим ботом, выложи в TikTok и набери 100 просмотров — получи 50 монет!</p>
-
         <div style="background: #1b2440; padding: 12px; border-radius: 10px; margin: 15px 0; font-size: 13px; color: #aebbd7;">
           <b>Как выполнить:</b>
-
           1. Сними видео и выложи в TikTok
-
           2. Укажи в описании @LootHunt_123_bot
-
           3. Набери 100+ просмотров
-
           4. Отправь скриншот статистики боту
         </div>
-
         <button id="tiktokTaskBtn" style="background: linear-gradient(180deg, #ff6b6b, #cc0000); color: #fff; border-color: #ff9999; width: 100%;">📤 Отправить скриншот боту</button>
       </div>
     </section>
 
     <section id="tab-shop" class="tab-content" style="display: none;">
       <h2>🛒 Магазин</h2>
-
       <div class="case-grid">
         <div class="case-card" style="border-color: #ffe28a; box-shadow: inset 0 0 20px #ffe28a33;">
           <div style="font-size: 40px;">🎰</div>
@@ -581,7 +185,6 @@
           <button class="shop-buy-btn" data-item="boost_coins" style="background: linear-gradient(180deg, #66cc66, #338833); color: #fff; border-color: #88ee88;">КУПИТЬ</button>
         </div>
       </div>
-
       <div id="shopInventory" style="margin-top: 20px; background: #11182b; padding: 15px; border-radius: 12px; color: #aebbd7; font-size: 13px;"></div>
     </section>
 
@@ -607,13 +210,11 @@
     <div style="background: linear-gradient(145deg, #1b2440, #11182b); padding: 24px; border-radius: 20px; width: 85%; max-width: 350px; border: 1px solid #8da9ff33; box-shadow: 0 10px 30px #000;">
       <h3 style="margin-top: 0; color: #ffe28a;">Пополнение баланса</h3>
       <p style="color: #b9c4df; font-size: 14px; margin-bottom: 20px;">Выберите пакет монет</p>
-
       <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
         <button class="buy-btn" data-amount="5" style="background: linear-gradient(180deg, #4a5c85, #2a3a5e); color: #fff; box-shadow: 0 4px 0 #1a243b; border: 1px solid #5a7cbf;">10 монет <span style="font-size: 12px; opacity: 0.8;">(5 ⭐)</span></button>
         <button class="buy-btn" data-amount="50" style="background: linear-gradient(180deg, #4a5c85, #2a3a5e); color: #fff; box-shadow: 0 4px 0 #1a243b; border: 1px solid #5a7cbf;">50 монет <span style="font-size: 12px; opacity: 0.8;">(50 ⭐)</span></button>
         <button class="buy-btn" data-amount="100" style="background: linear-gradient(180deg, #4a5c85, #2a3a5e); color: #fff; box-shadow: 0 4px 0 #1a243b; border: 1px solid #5a7cbf;">100 монет <span style="font-size: 12px; opacity: 0.8;">(100 ⭐)</span></button>
       </div>
-
       <button id="closeModalBtn" style="background: transparent; border: 1px solid #ff5555; color: #ff5555; padding: 10px; width: 100%; box-shadow: none; margin-top: 5px;">Отмена</button>
     </div>
   </div>
@@ -621,7 +222,6 @@
   <div id="adminPanel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
       <h2 style="color: #ffe28a; margin-top: 0;">⚙️ Админ-панель</h2>
-
       <div id="adminStats" style="display: flex; gap: 10px; margin-bottom: 20px; text-align: center;">
         <div style="flex: 1; background: #11182b; padding: 10px; border-radius: 10px;">
           <div style="font-size: 12px; color: #8a97b8;">Всего</div>
@@ -636,25 +236,21 @@
           <div id="statCoins" style="font-size: 20px; font-weight: bold; color: #ffe28a;">—</div>
         </div>
       </div>
-
       <div style="margin-bottom: 20px;">
         <h3 style="color: #fff; font-size: 16px;">Выдать монеты</h3>
         <input id="adminTargetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
         <input id="adminAmount" type="number" placeholder="Сумма" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
         <button id="adminGiveBtn" style="width: 100%; background: linear-gradient(180deg, #55aaff, #2277dd); color: #fff;">Выдать</button>
       </div>
-
       <div style="margin-bottom: 20px;">
         <h3 style="color: #fff; font-size: 16px;">Сбросить таймер ежедневного кейса</h3>
         <input id="adminResetId" type="number" placeholder="ID пользователя" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff;">
         <button id="adminResetBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff;">Сбросить</button>
       </div>
-
       <div style="margin-bottom: 20px;">
         <h3 style="color: #fff; font-size: 16px;">Пользователи</h3>
         <div id="adminUsersList" style="max-height: 200px; overflow-y: auto; background: #11182b; border-radius: 8px; padding: 10px;"></div>
       </div>
-
       <button id="adminCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555;">Закрыть</button>
     </div>
   </div>
@@ -662,7 +258,6 @@
   <div id="caseModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
       <h2 id="caseModalTitle" style="color: #ffe28a;">Кейс</h2>
-
       <div class="stage">
         <div class="glow"></div>
         <div class="case-3d" id="caseBox">
@@ -671,17 +266,13 @@
           <div class="case-side"></div>
         </div>
       </div>
-
       <div class="roulette">
         <div class="marker"></div>
         <div class="reel" id="reel"></div>
       </div>
-
       <button id="caseOpenBtn" style="width: 100%; margin: 10px 0;">ОТКРЫТЬ</button>
       <p class="result" id="caseResult">Нажми кнопку, чтобы открыть</p>
-
       <div id="caseOdds" class="odds" style="text-align: left; font-size: 12px; max-height: 150px; overflow-y: auto;"></div>
-
       <button id="caseCloseBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555; margin-top: 10px;">Закрыть</button>
     </div>
   </div>
@@ -689,7 +280,6 @@
   <div id="upgradeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
       <h2 style="color: #ffe28a;">🎰 Апгрейд</h2>
-
       <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: conic-gradient(#44cc44 0% var(--chance), #2a375e var(--chance) 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
         <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
           <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
@@ -697,17 +287,13 @@
         <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
         <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
       </div>
-
       <label style="color: #b9c4df; font-size: 14px;">Шанс выигрыша:</label>
       <input id="upgradeChance" type="range" min="5" max="95" value="50" style="width: 100%; margin: 10px 0;">
       <span id="upgradeChanceLabel" style="color: #ffe28a; font-weight: bold;">50% (x1.9)</span>
-
       <label style="color: #b9c4df; font-size: 14px; display: block; margin-top: 15px;">Ставка:</label>
       <input id="upgradeBet" type="number" min="1" value="10" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff; margin: 10px 0;">
-
       <button id="upgradeBtn" style="width: 100%; margin-top: 10px;">КРУТИТЬ</button>
       <p id="upgradeResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
-
       <button id="closeUpgradeBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555; margin-top: 10px;">Закрыть</button>
     </div>
   </div>
@@ -715,7 +301,6 @@
   <div id="minesModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
       <h2 style="color: #ffe28a;">💣 Мины</h2>
-
       <div style="display: flex; gap: 10px; margin-bottom: 15px;">
         <div style="flex: 1;">
           <label style="color: #b9c4df; font-size: 13px;">Ставка:</label>
@@ -731,14 +316,10 @@
           </select>
         </div>
       </div>
-
       <button id="minesStartBtn" style="width: 100%; margin-bottom: 10px;">НАЧАТЬ</button>
       <button id="minesCashoutBtn" style="width: 100%; background: linear-gradient(180deg, #66cc66, #338833); color: #fff; display: none;">ЗАБРАТЬ</button>
-
       <div id="minesField" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 15px;"></div>
-
       <p id="minesResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
-
       <button id="closeMinesBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555; margin-top: 10px;">Закрыть</button>
     </div>
   </div>
@@ -811,6 +392,17 @@
   const riskRewards = [
     { name: "Какашка", value: 0, chance: 99.99, icon: "💩", rarity: "common" },
     { name: "Сияющая звезда", value: 500, chance: 0.01, icon: "🌟", rarity: "mythic" }
+  ];
+
+  const elementalRewards = [
+    { name: "Воздух", value: 1, chance: 40, icon: "💨", rarity: "common" },
+    { name: "Вода", value: 5, chance: 25, icon: "💧", rarity: "rare" },
+    { name: "Трёхлистный клевер", value: 5, chance: 15, icon: "🍀", rarity: "rare" },
+    { name: "Огонёк", value: 15, chance: 8, icon: "🔥", rarity: "epic" },
+    { name: "Звезда", value: 15, chance: 5, icon: "⭐", rarity: "epic" },
+    { name: "Радуга", value: 50, chance: 3, icon: "🌈", rarity: "legendary" },
+    { name: "Снежинка", value: 50, chance: 2, icon: "❄️", rarity: "legendary" },
+    { name: "Четырёхлистный клевер", value: 100, chance: 1, icon: "🍀", rarity: "mythic" }
   ];
 
   const dailyRewards = [
@@ -915,11 +507,18 @@
       label.textContent = 'ЗЕЛЁНЫЙ';
     } else if (type === 'risk') {
       caseModalTitle.textContent = '🌟 Кейс риска';
-      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 15 МОНЕТ';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 10 МОНЕТ';
       caseOpenBtn.disabled = false;
-      caseOpenBtn.onclick = () => openCase('risk', '/api/open-risk-case', 3, riskRewards);
+      caseOpenBtn.onclick = () => openCase('risk', '/api/open-risk-case', 10, riskRewards);
       box.classList.remove('red', 'green');
       label.textContent = 'РИСК';
+    } else if (type === 'elemental') {
+      caseModalTitle.textContent = '🌪️ Элементальный кейс';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 12 МОНЕТ';
+      caseOpenBtn.disabled = false;
+      caseOpenBtn.onclick = () => openCase('elemental', '/api/open-elemental-case', 12, elementalRewards);
+      box.classList.remove('red', 'green');
+      label.textContent = 'ЭЛЕМЕНТ';
     } else if (type === 'daily') {
       caseModalTitle.textContent = '🎁 Ежедневный кейс';
       caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО';
@@ -935,6 +534,7 @@
   document.getElementById('openRedCase').addEventListener('click', () => openCaseModal('red'));
   document.getElementById('openGreenCase').addEventListener('click', () => openCaseModal('green'));
   document.getElementById('openRiskCase').addEventListener('click', () => openCaseModal('risk'));
+  document.getElementById('openElementalCase').addEventListener('click', () => openCaseModal('elemental'));
   document.getElementById('dailyBtn').addEventListener('click', () => openCaseModal('daily'));
 
   caseCloseBtn.addEventListener('click', () => {
@@ -1110,7 +710,7 @@
       if (data.users) {
         adminUsersList.innerHTML = data.users.map(u =>
           `<div style="padding: 5px; border-bottom: 1px solid #ffffff11; color: #fff;">
-            ID: ${u.telegram_id} — 🪙 ${u.coins}
+            ID: ${u.telegram_id}${u.username ? ' (@' + u.username + ')' : ''} — 🪙 ${u.coins}
           </div>`
         ).join('');
       }
@@ -1205,7 +805,6 @@
   function startDailyTimer(lastBonusDate) {
     const dailyBtn = document.getElementById('dailyBtn');
     const dailyTimer = document.getElementById('dailyTimer');
-
     if (dailyTimerInterval) clearInterval(dailyTimerInterval);
 
     function updateTimer() {
