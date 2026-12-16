@@ -4,6 +4,15 @@ const { pool, setWebhook, createInvoiceLink, bot } = require('./bot');
 const app = express();
 const port = process.env.PORT || 8080;
 
+async function broadcast(text) {
+    try {
+        const res = await pool.query('SELECT telegram_id FROM users');
+        for (const r of res.rows) {
+            try { await bot.sendMessage(r.telegram_id, text, { parse_mode: 'HTML' }); } catch (e) {}
+        }
+    } catch (e) {}
+}
+
 app.use(express.json());
 app.use(express.static(__dirname));
 
@@ -299,6 +308,12 @@ app.post('/api/open-risk-case', async (req, res) => {
         const newCoins = currentCoins - COST + rewardValue;
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
         await client.query('COMMIT');
+
+        if (winner.value >= 100) {
+    const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
+    const name = u.rows[0]?.username || userId;
+    broadcast(`🌟 <b>${name}</b> выбивает <b>${winner.name}</b> с шансом ${winner.chance}% в кейсе риска`);
+}
 
         res.json({ winner, newBalance: newCoins });
     } catch (err) {
