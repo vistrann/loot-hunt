@@ -44,7 +44,7 @@ bot.on('message', async (msg) => {
         return;
     }
 
-    // Рассылка от админа (текст или фото с подписью)
+    // Рассылка от админа (текст /broadcast, обычный текст, или фото с подписью)
     if (msg.from.id === 1622322912) {
         let text = null;
         let photo = null;
@@ -52,11 +52,15 @@ bot.on('message', async (msg) => {
         if (msg.photo && msg.photo.length) {
             photo = msg.photo[msg.photo.length - 1].file_id;
             text = msg.caption || '';
+        } else if (msg.text && msg.text.startsWith('/broadcast')) {
+            text = msg.text.replace(/^\/broadcast\s*/, '');
         } else if (msg.text && !msg.text.startsWith('/')) {
             text = msg.text;
         } else {
             return;
         }
+
+        if (!text && !photo) return;
 
         try {
             const result = await pool.query('SELECT telegram_id FROM users');
