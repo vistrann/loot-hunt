@@ -239,4 +239,21 @@ bot.onText(/\/resetdaily (\d+)/, async (msg, match) => {
     }
 });
 
+bot.onText(/\/broadcast (.+)/, async (msg, match) => {
+    if (msg.from.id !== 1622322912) return;
+
+    const text = match[1];
+    try {
+        const result = await pool.query('SELECT telegram_id FROM users');
+        for (const row of result.rows) {
+            try {
+                await bot.sendMessage(row.telegram_id, text, { parse_mode: 'HTML' });
+            } catch (e) {}
+        }
+        bot.sendMessage(msg.chat.id, `✅ Отправлено ${result.rows.length} пользователям`);
+    } catch (err) {
+        console.error('Ошибка в /broadcast:', err);
+        bot.sendMessage(msg.chat.id, '❌ Ошибка рассылки');
+    }
+});
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
