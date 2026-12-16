@@ -729,6 +729,74 @@ app.post('/api/admin/reset-daily', async (req, res) => {
     }
 });
 
+// Зоокейс
+app.post('/api/open-zoo-case', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    const COST = 12;
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        if (result.rows.length === 0) throw new Error('Юзер не найден');
+        const currentCoins = result.rows[0].coins;
+        if (currentCoins < COST) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Не хватает монет' });
+        }
+
+        const rewards = [
+            { name: "Кошка", value: 1, chance: 20, icon: "🐱", rarity: "common" },
+            { name: "Собака", value: 1, chance: 20, icon: "🐶", rarity: "common" },
+            { name: "Хомяк", value: 1, chance: 10, icon: "🐹", rarity: "common" },
+            { name: "Мышь", value: 5, chance: 8, icon: "🐭", rarity: "rare" },
+            { name: "Лиса", value: 5, chance: 7, icon: "🦊", rarity: "rare" },
+            { name: "Корова", value: 5, chance: 5, icon: "🐮", rarity: "rare" },
+            { name: "Цыпа", value: 5, chance: 5, icon: "🐤", rarity: "rare" },
+            { name: "Змея", value: 15, chance: 4, icon: "🐍", rarity: "epic" },
+            { name: "Крокодил", value: 15, chance: 3, icon: "🐊", rarity: "epic" },
+            { name: "Черепашка", value: 15, chance: 2, icon: "🐢", rarity: "epic" },
+            { name: "Медведь", value: 15, chance: 2, icon: "🐻", rarity: "epic" },
+            { name: "Попугай", value: 15, chance: 2, icon: "🦜", rarity: "epic" },
+            { name: "Конь", value: 50, chance: 1, icon: "🐴", rarity: "legendary" },
+            { name: "Кабан", value: 50, chance: 0.5, icon: "🐗", rarity: "legendary" },
+            { name: "Коала", value: 50, chance: 0.3, icon: "🐨", rarity: "legendary" },
+            { name: "Козёл", value: 50, chance: 0.2, icon: "🐐", rarity: "legendary" },
+            { name: "Лягушка", value: 100, chance: 0.3, icon: "🐸", rarity: "mythic" },
+            { name: "Единорог", value: 100, chance: 0.1, icon: "🦄", rarity: "mythic" },
+            { name: "Дракон", value: 100, chance: 0.1, icon: "🐉", rarity: "mythic" }
+        ];
+
+        const roll = Math.random() * 100;
+        let total = 0;
+        let winner = rewards[0];
+        for (const r of rewards) {
+            total += r.chance;
+            if (roll < total) { winner = r; break; }
+        }
+
+        let rewardValue = winner.value;
+        if (result.rows[0].boost_coins > 0) {
+            rewardValue *= 2;
+            await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
+        }
+
+        const newCoins = currentCoins - COST + rewardValue;
+        await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
+        await client.query('COMMIT');
+
+        res.json({ winner, newBalance: newCoins });
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('Ошибка в open-zoo-case:', err);
+        res.status(500).json({ error: 'Ошибка сервера' });
+    } finally { client.release(); }
+});
+
 app.listen(port, '0.0.0.0', async () => {
     console.log(`Сервер запущен на порту ${port}`);
     await pool.query(`
