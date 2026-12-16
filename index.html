@@ -518,7 +518,7 @@
         <div class="case-card" style="border-color: #ffd700; box-shadow: inset 0 0 20px #ffd70033;">
           <div style="font-size: 40px;">🌟</div>
           <h3>Кейс риска</h3>
-          <span class="price">Цена: 3 монеты</span>
+          <span class="price">Цена: 15 монет</span>
           <button id="openRiskCase" style="background: linear-gradient(180deg, #ffd700, #cc9900); color: #392509; border-color: #ffe7a0;">ОТКРЫТЬ</button>
         </div>
         <div class="case-card" style="border-color: #66cc66; box-shadow: inset 0 0 20px #66cc6633;">
@@ -808,8 +808,8 @@
   ];
 
   const riskRewards = [
-    { name: "Какашка", value: 0, chance: 99, icon: "💩", rarity: "common" },
-    { name: "Сияющая звезда", value: 500, chance: 1, icon: "🌟", rarity: "mythic" }
+    { name: "Какашка", value: 0, chance: 99.99, icon: "💩", rarity: "common" },
+    { name: "Сияющая звезда", value: 500, chance: 0.01, icon: "🌟", rarity: "mythic" }
   ];
 
   const dailyRewards = [
@@ -914,7 +914,7 @@
       label.textContent = 'ЗЕЛЁНЫЙ';
     } else if (type === 'risk') {
       caseModalTitle.textContent = '🌟 Кейс риска';
-      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 3 МОНЕТЫ';
+      caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 15 МОНЕТ';
       caseOpenBtn.disabled = false;
       caseOpenBtn.onclick = () => openCase('risk', '/api/open-risk-case', 3, riskRewards);
       box.classList.remove('red', 'green');
