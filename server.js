@@ -287,8 +287,8 @@ app.post('/api/open-risk-case', async (req, res) => {
         }
 
         const rewards = [
-            { name: "Какашка", value: 0, chance: 99.99, icon: "💩", rarity: "common" },
-            { name: "Сияющая звезда", value: 500, chance: 0.01, icon: "🌟", rarity: "mythic" }
+            { name: "Какашка", value: 0, chance: 99.9, icon: "💩", rarity: "common" },
+            { name: "Сияющая звезда", value: 500, chance: 0.1, icon: "🌟", rarity: "mythic" }
         ];
 
         const roll = Math.random() * 100;
