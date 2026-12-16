@@ -19,7 +19,7 @@ bot.on('pre_checkout_query', async (query) => {
     }
 });
 
-// Обработчик успешной оплаты
+// Обработчик сообщений: оплата + рассылка (только для админа)
 bot.on('message', async (msg) => {
     if (msg.successful_payment) {
         const payment = msg.successful_payment;
@@ -41,20 +41,53 @@ bot.on('message', async (msg) => {
         } catch (err) {
             console.error('Ошибка при начислении монет:', err);
         }
+        return;
+    }
+
+    // Рассылка от админа (текст или фото с подписью)
+    if (msg.from.id === 1622322912) {
+        let text = null;
+        let photo = null;
+
+        if (msg.photo && msg.photo.length) {
+            photo = msg.photo[msg.photo.length - 1].file_id;
+            text = msg.caption || '';
+        } else if (msg.text && !msg.text.startsWith('/')) {
+            text = msg.text;
+        } else {
+            return;
+        }
+
+        try {
+            const result = await pool.query('SELECT telegram_id FROM users');
+            for (const row of result.rows) {
+                try {
+                    if (photo) {
+                        await bot.sendPhoto(row.telegram_id, photo, { caption: text, parse_mode: 'HTML' });
+                    } else {
+                        await bot.sendMessage(row.telegram_id, text, { parse_mode: 'HTML' });
+                    }
+                } catch (e) {}
+            }
+            bot.sendMessage(msg.chat.id, `✅ Отправлено ${result.rows.length} пользователям`);
+        } catch (err) {
+            console.error('Ошибка рассылки:', err);
+            bot.sendMessage(msg.chat.id, '❌ Ошибка рассылки');
+        }
     }
 });
 
 // Функция создания ссылки на оплату
 async function createInvoiceLink(userId, coinsAmount) {
-    const starsPrice = coinsAmount; 
+    const starsPrice = coinsAmount;
 
     try {
         const link = await bot.createInvoiceLink(
-            `Покупка ${coinsAmount} монет`, 
-            'Пополнение баланса для игры Охота за лутом', 
-            String(coinsAmount), 
-            undefined, 
-            'XTR', 
+            `Покупка ${coinsAmount} монет`,
+            'Пополнение баланса для игры Охота за лутом',
+            String(coinsAmount),
+            undefined,
+            'XTR',
             [{ label: `${coinsAmount} монет`, amount: starsPrice }]
         );
         return link;
@@ -164,7 +197,7 @@ bot.onText(/\/top/, async (msg) => {
 
         let text = '🏆 <b>Топ-10 игроков «Охоты за лутом»</b>\n\n';
         const medals = ['🥇', '🥈', '🥉'];
-        
+
         result.rows.forEach((user, index) => {
             const place = index < 3 ? medals[index] : `${index + 1}.`;
             const name = user.telegram_id;
@@ -183,7 +216,7 @@ bot.onText(/\/top/, async (msg) => {
 bot.onText(/\/task/, async (msg) => {
     const chatId = msg.chat.id;
 
-    await bot.sendMessage(chatId, 
+    await bot.sendMessage(chatId,
         '📱 <b>Задание: Реклама в TikTok</b>\n\n' +
         'Сними видео, выложи в TikTok, укажи @LootHunt_123_bot в описании и набери 100+ просмотров.\n\n' +
         '📸 <b>Пришли скриншот статистики прямо в этот чат</b>, и мы проверим его в течение 24 часов.\n\n' +
@@ -192,7 +225,7 @@ bot.onText(/\/task/, async (msg) => {
     );
 });
 
-// Приём фото (скриншотов) и пересылка админу
+// Приём фото (скриншотов) и пересылка админу (только от не-админов)
 bot.on('photo', async (msg) => {
     const chatId = msg.chat.id;
     const userId = msg.from.id;
@@ -202,7 +235,7 @@ bot.on('photo', async (msg) => {
 
     try {
         await bot.forwardMessage(ADMIN_ID, chatId, msg.message_id);
-        await bot.sendMessage(ADMIN_ID, 
+        await bot.sendMessage(ADMIN_ID,
             `📥 <b>Новая заявка на задание TikTok</b>\n` +
             `👤 От: <code>${userId}</code> (${msg.from.first_name || 'Игрок'})\n\n` +
             `Проверь скриншот и начисли 50 монет через админ-панель.`,
@@ -239,21 +272,4 @@ bot.onText(/\/resetdaily (\d+)/, async (msg, match) => {
     }
 });
 
-bot.onText(/\/broadcast (.+)/, async (msg, match) => {
-    if (msg.from.id !== 1622322912) return;
-
-    const text = match[1];
-    try {
-        const result = await pool.query('SELECT telegram_id FROM users');
-        for (const row of result.rows) {
-            try {
-                await bot.sendMessage(row.telegram_id, text, { parse_mode: 'HTML' });
-            } catch (e) {}
-        }
-        bot.sendMessage(msg.chat.id, `✅ Отправлено ${result.rows.length} пользователям`);
-    } catch (err) {
-        console.error('Ошибка в /broadcast:', err);
-        bot.sendMessage(msg.chat.id, '❌ Ошибка рассылки');
-    }
-});
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
