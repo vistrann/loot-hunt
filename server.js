@@ -768,6 +768,13 @@ app.listen(port, '0.0.0.0', async () => {
             created_at TIMESTAMP DEFAULT NOW()
         );
     `);
+
+    await pool.query(`
+    CREATE TABLE IF NOT EXISTS referrals (
+        referrer_id BIGINT,
+        invited_id BIGINT PRIMARY KEY
+    );
+`);
     await pool.query(`
         CREATE TABLE IF NOT EXISTS user_gifts (
             id SERIAL PRIMARY KEY,
