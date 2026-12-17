@@ -284,25 +284,43 @@
   </div>
 
   <div id="upgradeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
-    <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
-      <h2 style="color: #ffe28a;">🎰 Апгрейд</h2>
-      <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: conic-gradient(#44cc44 0% var(--chance), #2a375e var(--chance) 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
-        <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
-          <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
-        </div>
-        <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
-        <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
+<div id="upgradeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
+  <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
+    <h2 style="color: #ffe28a;">🎰 Апгрейд</h2>
+
+    <div id="upgradeCircle" style="position: relative; width: 260px; height: 260px; margin: 0 auto 20px; border-radius: 50%; background: conic-gradient(#44cc44 0% var(--chance), #2a375e var(--chance) 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
+      <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
+        <span id="upgradeCenterText" style="color: #ffe28a; font-weight: bold; font-size: 20px;">50%</span>
       </div>
-      <label style="color: #b9c4df; font-size: 14px;">Шанс выигрыша:</label>
-      <input id="upgradeChance" type="range" min="5" max="95" value="50" style="width: 100%; margin: 10px 0;">
-      <span id="upgradeChanceLabel" style="color: #ffe28a; font-weight: bold;">50% (x1.9)</span>
-      <label style="color: #b9c4df; font-size: 14px; display: block; margin-top: 15px;">Ставка:</label>
-      <input id="upgradeBet" type="number" min="1" value="10" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff; margin: 10px 0;">
-      <button id="upgradeBtn" style="width: 100%; margin-top: 10px;">КРУТИТЬ</button>
-      <p id="upgradeResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
-      <button id="closeUpgradeBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555; margin-top: 10px;">Закрыть</button>
+      <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 115px; background: #ffe28a; transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
+      <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: #ffe28a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px #ffe28a;"></div>
     </div>
+
+    <label style="color: #b9c4df; font-size: 14px;">Ставка (монет):</label>
+    <input id="upgradeBet" type="number" min="1" value="10" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff; margin: 10px 0;">
+
+    <label style="color: #b9c4df; font-size: 14px; display: block; margin-top: 10px;">Цель (монет):</label>
+    <input id="upgradeTarget" type="number" min="2" value="20" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #5a7cbf; background: #11182b; color: #fff; margin: 10px 0;">
+
+    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+      <button type="button" class="upg-mult" data-mult="2" style="flex: 1; padding: 10px;">×2</button>
+      <button type="button" class="upg-mult" data-mult="4" style="flex: 1; padding: 10px;">×4</button>
+      <button type="button" class="upg-mult" data-mult="8" style="flex: 1; padding: 10px;">×8</button>
+    </div>
+
+    <div style="margin: 10px 0;">
+      <div style="height: 12px; background: #2a375e; border-radius: 6px; overflow: hidden;">
+        <div id="upgradeBar" style="height: 100%; width: 50%; background: #44cc44;"></div>
+      </div>
+      <div id="upgradeChanceLabel" style="color: #ffe28a; font-weight: bold; margin-top: 6px;">Шанс: 50%</div>
+    </div>
+
+    <button id="upgradeBtn" style="width: 100%; margin-top: 10px;">УЛУЧШИТЬ</button>
+    <p id="upgradeResult" style="color: #ffe28a; font-weight: bold; min-height: 24px; margin-top: 10px;"></p>
+
+    <button id="closeUpgradeBtn" style="width: 100%; background: transparent; border: 1px solid #ff5555; color: #ff5555; margin-top: 10px;">Закрыть</button>
   </div>
+</div>
 
   <div id="minesModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 9998; overflow-y: auto; padding: 20px;">
     <div style="max-width: 500px; margin: 0 auto; background: #1b2440; padding: 20px; border-radius: 20px; border: 1px solid #8da9ff33;">
@@ -892,85 +910,102 @@
     });
   }
 
-  const upgradeModal = document.getElementById('upgradeModal');
-  const closeUpgradeBtn = document.getElementById('closeUpgradeBtn');
-  const upgradeChance = document.getElementById('upgradeChance');
-  const upgradeChanceLabel = document.getElementById('upgradeChanceLabel');
-  const upgradeBet = document.getElementById('upgradeBet');
-  const upgradeBtn = document.getElementById('upgradeBtn');
-  const upgradeResult = document.getElementById('upgradeResult');
-  const upgradeArrow = document.getElementById('upgradeArrow');
-  const upgradeCenterText = document.getElementById('upgradeCenterText');
+const upgradeModal = document.getElementById('upgradeModal');
+const closeUpgradeBtn = document.getElementById('closeUpgradeBtn');
+const upgradeBet = document.getElementById('upgradeBet');
+const upgradeTarget = document.getElementById('upgradeTarget');
+const upgradeBtn = document.getElementById('upgradeBtn');
+const upgradeResult = document.getElementById('upgradeResult');
+const upgradeArrow = document.getElementById('upgradeArrow');
+const upgradeCenterText = document.getElementById('upgradeCenterText');
+const upgradeBar = document.getElementById('upgradeBar');
+const upgradeChanceLabel = document.getElementById('upgradeChanceLabel');
 
-  document.getElementById('openUpgradeGame').addEventListener('click', () => {
-    upgradeModal.style.display = 'block';
+document.getElementById('openUpgradeGame').addEventListener('click', () => {
+  upgradeModal.style.display = 'block';
+});
+
+closeUpgradeBtn.addEventListener('click', () => {
+  upgradeModal.style.display = 'none';
+});
+
+function updateUpgradeChance() {
+  const bet = parseInt(upgradeBet.value) || 1;
+  const target = parseInt(upgradeTarget.value) || 2;
+  let chance = Math.floor((bet / target) * 100 * 0.95);
+  if (chance < 1) chance = 1;
+  if (chance > 95) chance = 95;
+
+  upgradeCenterText.textContent = `${chance}%`;
+  upgradeChanceLabel.textContent = `Шанс: ${chance}%`;
+  upgradeBar.style.width = `${chance}%`;
+  document.getElementById('upgradeCircle').style.setProperty('--chance', chance + '%');
+}
+
+upgradeBet.addEventListener('input', updateUpgradeChance);
+upgradeTarget.addEventListener('input', updateUpgradeChance);
+updateUpgradeChance();
+
+document.querySelectorAll('.upg-mult').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mult = parseInt(btn.dataset.mult);
+    const bet = parseInt(upgradeBet.value) || 1;
+    upgradeTarget.value = bet * mult;
+    updateUpgradeChance();
   });
+});
 
-  closeUpgradeBtn.addEventListener('click', () => {
-    upgradeModal.style.display = 'none';
-  });
+let currentArrowAngle = 0;
+let spinning = false;
 
-  function updateUpgradeChance() {
-    const c = parseInt(upgradeChance.value);
-    const mult = (100 / c * 0.95).toFixed(2);
-    upgradeChanceLabel.textContent = `${c}% (x${mult})`;
-    upgradeCenterText.textContent = `${c}%`;
-    document.getElementById('upgradeCircle').style.setProperty('--chance', c + '%');
-  }
+upgradeBtn.addEventListener('click', async () => {
+  if (spinning) return;
+  const bet = parseInt(upgradeBet.value);
+  const target = parseInt(upgradeTarget.value);
+  if (!bet || bet < 1) return alert('Введите ставку');
+  if (!target || target <= bet) return alert('Цель должна быть больше ставки');
 
-  upgradeChance.addEventListener('input', updateUpgradeChance);
-  updateUpgradeChance();
+  spinning = true;
+  upgradeBtn.disabled = true;
+  upgradeResult.textContent = 'Крутим...';
 
-  let currentArrowAngle = 0;
-  let spinning = false;
-
-  upgradeBtn.addEventListener('click', async () => {
-    if (spinning) return;
-    const bet = parseInt(upgradeBet.value);
-    const chance = parseInt(upgradeChance.value);
-    if (!bet || bet < 1) return alert('Введите ставку');
-
-    spinning = true;
-    upgradeBtn.disabled = true;
-    upgradeResult.textContent = 'Крутим...';
-
-    try {
-      const res = await fetch('/api/upgrade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg.initData, bet, chance })
-      });
-      const data = await res.json();
-      if (data.error) {
-        upgradeResult.textContent = '❌ ' + data.error;
-        upgradeBtn.disabled = false;
-        spinning = false;
-        return;
-      }
-
-      const baseAngle = data.angle || 0;
-      const extraTurns = 3 * 360;
-      let newAngle = currentArrowAngle + extraTurns + baseAngle;
-      if (newAngle <= currentArrowAngle) newAngle += 360;
-      currentArrowAngle = newAngle;
-
-      upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
-
-      setTimeout(() => {
-        updateCoins(data.newBalance);
-        upgradeResult.textContent = data.win
-          ? `✅ Выигрыш! +${Math.round(bet * (data.multiplier - 1))} монет`
-          : `❌ Проигрыш -${bet} монет`;
-        if (data.win) launchConfetti();
-        upgradeBtn.disabled = false;
-        spinning = false;
-      }, 1500);
-    } catch (err) {
-      upgradeResult.textContent = 'Ошибка соединения';
+  try {
+    const res = await fetch('/api/upgrade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData, bet, target })
+    });
+    const data = await res.json();
+    if (data.error) {
+      upgradeResult.textContent = '❌ ' + data.error;
       upgradeBtn.disabled = false;
       spinning = false;
+      return;
     }
-  });
+
+    const baseAngle = data.angle || 0;
+    const extraTurns = 3 * 360;
+    let newAngle = currentArrowAngle + extraTurns + baseAngle;
+    if (newAngle <= currentArrowAngle) newAngle += 360;
+    currentArrowAngle = newAngle;
+
+    upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
+
+    setTimeout(() => {
+      updateCoins(data.newBalance);
+      upgradeResult.textContent = data.win
+        ? `✅ Выигрыш! +${target - bet} монет`
+        : `❌ Проигрыш -${bet} монет`;
+      if (data.win) launchConfetti();
+      upgradeBtn.disabled = false;
+      spinning = false;
+    }, 1500);
+  } catch (err) {
+    upgradeResult.textContent = 'Ошибка соединения';
+    upgradeBtn.disabled = false;
+    spinning = false;
+  }
+});
 
   const minesModal = document.getElementById('minesModal');
   const closeMinesBtn = document.getElementById('closeMinesBtn');
