@@ -471,16 +471,20 @@ app.post('/api/daily-status', async (req, res) => {
 });
 
 app.post('/api/upgrade', async (req, res) => {
-    const { initData, bet, chance } = req.body;
+    const { initData, bet, target } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
     const userId = getUserIdFromInitData(initData);
     if (!userId) return res.status(401).json({ error: 'Неверные данные' });
 
-    if (!bet || bet < 1 || !chance || chance < 1 || chance > 95) {
+    if (!bet || bet < 1 || !target || target <= bet) {
         return res.status(400).json({ error: 'Неверные параметры' });
     }
 
-    const multiplier = Math.floor((100 / chance) * 0.95 * 100) / 100;
+    const chance = Math.floor((bet / target) * 100 * 0.95);
+
+    if (chance < 1 || chance > 95) {
+        return res.status(400).json({ error: 'Недопустимый шанс' });
+    }
 
     const client = await pool.connect();
     try {
@@ -499,7 +503,7 @@ app.post('/api/upgrade', async (req, res) => {
         let newCoins;
 
         if (win) {
-            let winAmount = Math.round(bet * multiplier);
+            let winAmount = target;
             if (result.rows[0].boost_coins > 0) {
                 winAmount *= 2;
                 await client.query('UPDATE users SET boost_coins = boost_coins - 1 WHERE telegram_id = $1', [userId]);
@@ -519,7 +523,7 @@ app.post('/api/upgrade', async (req, res) => {
             angle = (chance / 100) * 360 + Math.random() * ((100 - chance) / 100) * 360;
         }
 
-        res.json({ win, roll, multiplier, newBalance: Math.round(newCoins), angle });
+        res.json({ win, roll, chance, newBalance: Math.round(newCoins), angle, target });
     } catch (err) {
         await client.query('ROLLBACK');
         console.error('Ошибка в /api/upgrade:', err);
