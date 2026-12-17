@@ -120,6 +120,12 @@ app.post('/api/open-case', async (req, res) => {
             if (roll < total) { winner = reward; break; }
         }
 
+        if (winner.chance <= 1) {
+    const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
+    const name = u.rows[0]?.username || 'Игрок';
+    broadcast(`🎁 <b>${name}</b> выбивает <b>${winner.name}</b> с шансом ${winner.chance}% в синем кейсе`);
+        }
+
         let rewardValue = winner.value;
         if (result.rows[0].boost_coins > 0) {
             rewardValue *= 2;
@@ -187,6 +193,12 @@ app.post('/api/open-red-case', async (req, res) => {
             if (roll < total) { winner = r; break; }
         }
 
+        if (winner.chance <= 1) {
+    const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
+    const name = u.rows[0]?.username || 'Игрок';
+    broadcast(`🎁 <b>${name}</b> выбивает <b>${winner.name}</b> с шансом ${winner.chance}% в красном кейсе`);
+        }
+
         let rewardValue = winner.value;
         if (result.rows[0].boost_coins > 0) {
             rewardValue *= 2;
@@ -247,6 +259,12 @@ app.post('/api/open-green-case', async (req, res) => {
         for (const r of rewards) {
             total += r.chance;
             if (roll < total) { winner = r; break; }
+        }
+
+        if (winner.chance <= 1) {
+    const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
+    const name = u.rows[0]?.username || 'Игрок';
+    broadcast(`🎁 <b>${name}</b> выбивает <b>${winner.name}</b> с шансом ${winner.chance}% в зелёном кейсе`);
         }
 
         let rewardValue = winner.value;
@@ -360,6 +378,12 @@ app.post('/api/open-elemental-case', async (req, res) => {
         for (const r of rewards) {
             total += r.chance;
             if (roll < total) { winner = r; break; }
+        }
+
+        if (winner.chance <= 1) {
+    const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
+    const name = u.rows[0]?.username || 'Игрок';
+    broadcast(`🎁 <b>${name}</b> выбивает <b>${winner.name}</b> с шансом ${winner.chance}% в элементальном кейсе`);
         }
 
         let rewardValue = winner.value;
@@ -777,6 +801,12 @@ app.post('/api/open-zoo-case', async (req, res) => {
         for (const r of rewards) {
             total += r.chance;
             if (roll < total) { winner = r; break; }
+        }
+
+        if (winner.chance <= 1) {
+    const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
+    const name = u.rows[0]?.username || 'Игрок';
+    broadcast(`🎁 <b>${name}</b> выбивает <b>${winner.name}</b> с шансом ${winner.chance}% в зоокейсе`);
         }
 
         let rewardValue = winner.value;
