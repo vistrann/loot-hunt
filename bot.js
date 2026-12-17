@@ -9,7 +9,6 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false }
 });
 
-// Обработчик готовности принять оплату
 bot.on('pre_checkout_query', async (query) => {
     try {
         await bot.answerPreCheckoutQuery(query.id, true);
@@ -19,15 +18,12 @@ bot.on('pre_checkout_query', async (query) => {
     }
 });
 
-// Обработчик сообщений: оплата + рассылка (только для админа)
 bot.on('message', async (msg) => {
     if (msg.successful_payment) {
         const payment = msg.successful_payment;
         const payload = payment.invoice_payload;
         const userId = msg.from.id;
         const coinsToAdd = parseInt(payload, 10);
-
-        console.log(`Оплата получена! Юзер: ${userId}, Монет: ${coinsToAdd}`);
 
         try {
             await pool.query(
@@ -36,7 +32,6 @@ bot.on('message', async (msg) => {
                  DO UPDATE SET coins = users.coins + $2`,
                 [userId, coinsToAdd]
             );
-            console.log(`Монеты успешно начислены пользователю ${userId}`);
             await bot.sendMessage(userId, `✅ Успешно пополнено на ${coinsToAdd} монет!`);
         } catch (err) {
             console.error('Ошибка при начислении монет:', err);
@@ -44,7 +39,6 @@ bot.on('message', async (msg) => {
         return;
     }
 
-    // Рассылка от админа (текст /broadcast, обычный текст, или фото с подписью)
     if (msg.from.id === 1622322912) {
         let text = null;
         let photo = null;
@@ -81,12 +75,10 @@ bot.on('message', async (msg) => {
     }
 });
 
-// Функция создания ссылки на оплату
 async function createInvoiceLink(userId, coinsAmount) {
     const starsPrice = coinsAmount;
-
     try {
-        const link = await bot.createInvoiceLink(
+        return await bot.createInvoiceLink(
             `Покупка ${coinsAmount} монет`,
             'Пополнение баланса для игры Охота за лутом',
             String(coinsAmount),
@@ -94,7 +86,6 @@ async function createInvoiceLink(userId, coinsAmount) {
             'XTR',
             [{ label: `${coinsAmount} монет`, amount: starsPrice }]
         );
-        return link;
     } catch (err) {
         console.error('Ошибка создания счета:', err);
         throw err;
@@ -110,34 +101,23 @@ async function setWebhook(url) {
     }
 }
 
-// Команда для выдачи монет (только для админа)
 bot.onText(/\/give (\d+) (\d+)/, async (msg, match) => {
-    if (msg.from.id !== 1622322912) {
-        return bot.sendMessage(msg.chat.id, '❌ У вас нет прав для этой команды.');
-    }
-
+    if (msg.from.id !== 1622322912) return bot.sendMessage(msg.chat.id, '❌ Нет прав');
     const targetId = parseInt(match[1]);
     const amount = parseInt(match[2]);
-
-    if (isNaN(targetId) || isNaN(amount) || amount <= 0) {
-        return bot.sendMessage(msg.chat.id, '❌ Неверный формат. Используйте: /give ID СУММА');
-    }
-
+    if (isNaN(targetId) || isNaN(amount) || amount <= 0) return bot.sendMessage(msg.chat.id, '❌ Формат: /give ID СУММА');
     try {
         await pool.query(
             `INSERT INTO users (telegram_id, coins) VALUES ($1, $2)
-             ON CONFLICT (telegram_id) 
-             DO UPDATE SET coins = users.coins + $2`,
+             ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + $2`,
             [targetId, amount]
         );
-        bot.sendMessage(msg.chat.id, `✅ Успешно начислено ${amount} монет пользователю с ID ${targetId}`);
+        bot.sendMessage(msg.chat.id, `✅ Начислено ${amount} пользователю ${targetId}`);
     } catch (err) {
-        console.error('Ошибка при выдаче монет:', err);
-        bot.sendMessage(msg.chat.id, '❌ Ошибка базы данных. Попробуйте позже.');
+        bot.sendMessage(msg.chat.id, '❌ Ошибка БД');
     }
 });
 
-// Обработчик команды /start
 bot.onText(/\/start(.*)/, async (msg, match) => {
     const chatId = msg.chat.id;
     const firstName = msg.from.first_name || 'Игрок';
@@ -154,125 +134,88 @@ bot.onText(/\/start(.*)/, async (msg, match) => {
         return;
     }
 
-    const text = `
-🎁 <b>Добро пожаловать в «Охоту за лутом»!</b>
+    const refMatch = payload.match(/^ref_(\d+)$/);
+    if (refMatch) {
+        const referrerId = parseInt(refMatch[1]);
+        if (referrerId && referrerId !== msg.from.id) {
+            try {
+                await pool.query(
+                    `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
+                     ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
+                    [referrerId]
+                );
+                await bot.sendMessage(referrerId, `🎉 По вашей ссылке зашёл новый игрок! +50 монет.`);
+            } catch (e) {}
+        }
+    }
 
-Привет, <b>${firstName}</b>! 👋
-
-Здесь ты можешь открывать кейсы и выбивать редкие подарки:
-🧸 Обычные · 💎 Редкие · 🔮 Эпические · 👑 Легендарные
-
-Нажми кнопку ниже, чтобы начать игру!
-    `;
+    const text = `🎁 <b>Добро пожаловать в «Охоту за лутом»!</b>\n\nПривет, <b>${firstName}</b>! 👋\n\nЗдесь ты можешь открывать кейсы и выбивать редкие подарки:\n🧸 Обычные · 💎 Редкие · 🔮 Эпические · 👑 Легендарные\n\nНажми кнопку ниже, чтобы начать игру!`;
 
     const options = {
         parse_mode: 'HTML',
         reply_markup: {
-            inline_keyboard: [
-                [
-                    {
-                        text: '🎮 Играть',
-                        web_app: { url: 'https://loot-hunt-production.up.railway.app/' }
-                    }
-                ]
-            ]
+            inline_keyboard: [[{
+                text: '🎮 Играть',
+                web_app: { url: 'https://loot-hunt-production.up.railway.app/' }
+            }]]
         }
     };
 
     try {
         await bot.sendMessage(chatId, text, options);
-    } catch (err) {
-        console.error('Ошибка отправки приветствия:', err);
-    }
+    } catch (err) {}
 });
 
-// Команда /top — топ-10 игроков по монетам
 bot.onText(/\/top/, async (msg) => {
     const chatId = msg.chat.id;
-
     try {
-        const result = await pool.query(
-            'SELECT telegram_id, coins FROM users ORDER BY coins DESC LIMIT 10'
-        );
-
-        if (result.rows.length === 0) {
-            return bot.sendMessage(chatId, '🏆 Пока нет игроков в топе. Стань первым!');
-        }
-
-        let text = '🏆 <b>Топ-10 игроков «Охоты за лутом»</b>\n\n';
+        const result = await pool.query('SELECT telegram_id, coins FROM users ORDER BY coins DESC LIMIT 10');
+        if (result.rows.length === 0) return bot.sendMessage(chatId, '🏆 Пока нет игроков');
+        let text = '🏆 <b>Топ-10 игроков</b>\n\n';
         const medals = ['🥇', '🥈', '🥉'];
-
         result.rows.forEach((user, index) => {
             const place = index < 3 ? medals[index] : `${index + 1}.`;
-            const name = user.telegram_id;
-            text += `${place} ID: <code>${name}</code> — 🪙 <b>${user.coins}</b>\n`;
+            text += `${place} ID: <code>${user.telegram_id}</code> — 🪙 <b>${user.coins}</b>\n`;
         });
-
-        text += '\n💡 Крути кейсы и поднимайся в топ!';
         await bot.sendMessage(chatId, text, { parse_mode: 'HTML' });
     } catch (err) {
-        console.error('Ошибка в /top:', err);
-        bot.sendMessage(chatId, '❌ Не удалось загрузить топ. Попробуйте позже.');
+        bot.sendMessage(chatId, '❌ Ошибка');
     }
 });
 
-// Команда /task — приём скриншотов для задания TikTok
 bot.onText(/\/task/, async (msg) => {
-    const chatId = msg.chat.id;
-
-    await bot.sendMessage(chatId,
-        '📱 <b>Задание: Реклама в TikTok</b>\n\n' +
-        'Сними видео, выложи в TikTok, укажи @LootHunt_123_bot в описании и набери 100+ просмотров.\n\n' +
-        '📸 <b>Пришли скриншот статистики прямо в этот чат</b>, и мы проверим его в течение 24 часов.\n\n' +
-        '<i>После проверки тебе начислится 50 монет.</i>',
+    await bot.sendMessage(msg.chat.id,
+        '📱 <b>Задание: Реклама в TikTok</b>\n\nСними видео, выложи в TikTok, укажи @LootHunt_123_bot и набери 100+ просмотров.\n\n📸 Пришли скриншот статистики в чат.',
         { parse_mode: 'HTML' }
     );
 });
 
-// Приём фото (скриншотов) и пересылка админу (только от не-админов)
 bot.on('photo', async (msg) => {
     const chatId = msg.chat.id;
     const userId = msg.from.id;
     const ADMIN_ID = 1622322912;
-
     if (userId === ADMIN_ID) return;
-
     try {
         await bot.forwardMessage(ADMIN_ID, chatId, msg.message_id);
         await bot.sendMessage(ADMIN_ID,
-            `📥 <b>Новая заявка на задание TikTok</b>\n` +
-            `👤 От: <code>${userId}</code> (${msg.from.first_name || 'Игрок'})\n\n` +
-            `Проверь скриншот и начисли 50 монет через админ-панель.`,
+            `📥 <b>Новая заявка TikTok</b>\n👤 От: <code>${userId}</code> (${msg.from.first_name || 'Игрок'})`,
             { parse_mode: 'HTML' }
         );
-        await bot.sendMessage(chatId, '✅ Скриншот получен! Мы проверим его и начислим монеты.');
+        await bot.sendMessage(chatId, '✅ Скриншот получен!');
     } catch (err) {
-        console.error('Ошибка пересылки скриншота:', err);
-        await bot.sendMessage(chatId, '❌ Ошибка отправки. Попробуйте позже.');
+        await bot.sendMessage(chatId, '❌ Ошибка отправки');
     }
 });
 
-// Команда /resetdaily — сброс таймера ежедневного кейса (только админ)
 bot.onText(/\/resetdaily (\d+)/, async (msg, match) => {
-    if (msg.from.id !== 1622322912) {
-        return bot.sendMessage(msg.chat.id, '❌ У вас нет прав для этой команды.');
-    }
-
+    if (msg.from.id !== 1622322912) return bot.sendMessage(msg.chat.id, '❌ Нет прав');
     const targetId = parseInt(match[1]);
-
-    if (isNaN(targetId)) {
-        return bot.sendMessage(msg.chat.id, '❌ Неверный формат. Используйте: /resetdaily ID');
-    }
-
+    if (isNaN(targetId)) return bot.sendMessage(msg.chat.id, '❌ Формат: /resetdaily ID');
     try {
-        await pool.query(
-            'UPDATE users SET last_bonus = NULL WHERE telegram_id = $1',
-            [targetId]
-        );
-        bot.sendMessage(msg.chat.id, `✅ Таймер ежедневного кейса сброшен для ID ${targetId}`);
+        await pool.query('UPDATE users SET last_bonus = NULL WHERE telegram_id = $1', [targetId]);
+        bot.sendMessage(msg.chat.id, `✅ Таймер сброшен для ${targetId}`);
     } catch (err) {
-        console.error('Ошибка при сбросе таймера:', err);
-        bot.sendMessage(msg.chat.id, '❌ Ошибка базы данных. Попробуйте позже.');
+        bot.sendMessage(msg.chat.id, '❌ Ошибка БД');
     }
 });
 
