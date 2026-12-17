@@ -136,18 +136,23 @@ bot.onText(/\/start(.*)/, async (msg, match) => {
 
     const refMatch = payload.match(/^ref_(\d+)$/);
     if (refMatch) {
-        const referrerId = parseInt(refMatch[1]);
-        if (referrerId && referrerId !== msg.from.id) {
-            try {
+    const referrerId = parseInt(refMatch[1]);
+    const invitedId = msg.from.id;
+    if (referrerId && referrerId !== invitedId) {
+        try {
+            const check = await pool.query('SELECT 1 FROM referrals WHERE invited_id = $1', [invitedId]);
+            if (check.rows.length === 0) {
+                await pool.query('INSERT INTO referrals (referrer_id, invited_id) VALUES ($1, $2)', [referrerId, invitedId]);
                 await pool.query(
                     `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
                      ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
                     [referrerId]
                 );
-                await bot.sendMessage(referrerId, `🎉 По вашей ссылке зашёл новый игрок! +50 монет.`);
-            } catch (e) {}
-        }
+                await bot.sendMessage(referrerId, '🎉 По вашей ссылке зашёл новый игрок! +50 монет.');
+            }
+        } catch (e) {}
     }
+    
 
     const text = `🎁 <b>Добро пожаловать в «Охоту за лутом»!</b>\n\nПривет, <b>${firstName}</b>! 👋\n\nЗдесь ты можешь открывать кейсы и выбивать редкие подарки:\n🧸 Обычные · 💎 Редкие · 🔮 Эпические · 👑 Легендарные\n\nНажми кнопку ниже, чтобы начать игру!`;
 
