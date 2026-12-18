@@ -9,6 +9,13 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false }
 });
 
+// Кэш последней темы (для форум-чатов в личке)
+const lastTopicByChat = new Map();
+function getThreadOpts(chatId) {
+    const t = lastTopicByChat.get(chatId);
+    return t ? { message_thread_id: t } : {};
+}
+
 bot.on('pre_checkout_query', async (query) => {
     try {
         await bot.answerPreCheckoutQuery(query.id, true);
@@ -19,6 +26,11 @@ bot.on('pre_checkout_query', async (query) => {
 });
 
 bot.on('message', async (msg) => {
+    // Запоминаем тему, если пришло из форум-чата
+    if (msg.message_thread_id) {
+        lastTopicByChat.set(msg.chat.id, msg.message_thread_id);
+    }
+
     if (msg.successful_payment) {
         const payment = msg.successful_payment;
         const payload = payment.invoice_payload;
@@ -32,14 +44,14 @@ bot.on('message', async (msg) => {
                  DO UPDATE SET coins = users.coins + $2`,
                 [userId, coinsToAdd]
             );
-            await bot.sendMessage(userId, `✅ Успешно пополнено на ${coinsToAdd} монет!`);
+            await bot.sendMessage(userId, `✅ Успешно пополнено на ${coinsToAdd} монет!`, getThreadOpts(userId));
         } catch (err) {
             console.error('Ошибка при начислении монет:', err);
         }
         return;
     }
 
-    if (msg.from.id === 1622322912) {
+    if (msg.from && msg.from.id === 1622322912) {
         let text = null;
         let photo = null;
 
@@ -136,24 +148,31 @@ bot.onText(/\/start(.*)/, async (msg, match) => {
 
     const refMatch = payload.match(/^ref_(\d+)$/);
     if (refMatch) {
-    const referrerId = parseInt(refMatch[1]);
-    const invitedId = msg.from.id;
-    if (referrerId && referrerId !== invitedId) {
-        try {
-            const check = await pool.query('SELECT 1 FROM referrals WHERE invited_id = $1', [invitedId]);
-            if (check.rows.length === 0) {
-                await pool.query('INSERT INTO referrals (referrer_id, invited_id) VALUES ($1, $2)', [referrerId, invitedId]);
-                await pool.query(
-                    `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
-                     ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
-                    [referrerId]
-                );
-                await bot.sendMessage(referrerId, '🎉 По вашей ссылке зашёл новый игрок! +50 монет.');
-            }
-        } catch (e) {}
+        const referrerId = parseInt(refMatch[1]);
+        const invitedId = msg.from.id;
+        if (referrerId && referrerId !== invitedId) {
+            try {
+                const check = await pool.query('SELECT 1 FROM referrals WHERE invited_id = $1', [invitedId]);
+                if (check.rows.length === 0) {
+                    await pool.query('INSERT INTO referrals (referrer_id, invited_id) VALUES ($1, $2)', [referrerId, invitedId]);
+                    // +50 рефереру
+                    await pool.query(
+                        `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
+                         ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
+                        [referrerId]
+                    );
+                    // +50 приглашённому
+                    await pool.query(
+                        `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
+                         ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
+                        [invitedId]
+                    );
+                    await bot.sendMessage(referrerId, '🎉 По вашей ссылке зашёл новый игрок! +50 монет.');
+                    await bot.sendMessage(invitedId, '🎁 Бонус за вход по реферальной ссылке: +50 монет!');
+                }
+            } catch (e) {}
+        }
     }
-    }
-    
 
     const text = `🎁 <b>Добро пожаловать в «Охоту за лутом»!</b>\n\nПривет, <b>${firstName}</b>! 👋\n\nЗдесь ты можешь открывать кейсы и выбивать редкие подарки:\n🧸 Обычные · 💎 Редкие · 🔮 Эпические · 👑 Легендарные\n\nНажми кнопку ниже, чтобы начать игру!`;
 
