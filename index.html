@@ -342,7 +342,7 @@
   <div id="upgradeModal" class="modal">
     <div class="modal-inner">
       <h2 style="color: var(--gold);">🎰 Апгрейд</h2>
-      <div id="upgradeCircle" style="position: relative; width: 250px; height: 250px; margin: 0 auto 18px; border-radius: 50%; background: #2a375e; box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
+      <div id="upgradeCircle" style="position: relative; width: 250px; height: 250px; margin: 0 auto 18px; border-radius: 50%; background: #2a375e; box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;"></div>
         <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
           <span id="upgradeCenterText" style="color: var(--gold); font-weight: 700; font-size: 19px;">50%</span>
         </div>
@@ -806,6 +806,7 @@
   const upgradeCenterText = document.getElementById('upgradeCenterText');
   const upgradeBar = document.getElementById('upgradeBar');
   const upgradeChanceLabel = document.getElementById('upgradeChanceLabel');
+  const upgradeCircle = document.getElementById('upgradeCircle');
 
   document.getElementById('openUpgradeGame').addEventListener('click', () => { upgradeModal.style.display = 'block'; });
   closeUpgradeBtn.addEventListener('click', () => { upgradeModal.style.display = 'none'; });
@@ -819,7 +820,9 @@
     upgradeCenterText.textContent = `${chance}%`;
     upgradeChanceLabel.textContent = `Шанс: ${chance}%`;
     upgradeBar.style.width = `${chance}%`;
-    document.getElementById('upgradeCircle').style.setProperty('--chance', chance + '%');
+    upgradeCircle.style.setProperty('--chance', chance + '%');
+    // Зелёная дуга: сектор 0..chance% (по часовой от 12 часов), остальное — красное
+    upgradeCircle.style.background = `conic-gradient(#44cc44 0% ${chance}%, #cc4444 ${chance}% 100%)`;
   }
   upgradeBet.addEventListener('input', updateUpgradeChance);
   upgradeTarget.addEventListener('input', updateUpgradeChance);
@@ -871,7 +874,7 @@
   const minesCashoutBtn = document.getElementById('minesCashoutBtn');
   const minesField = document.getElementById('minesField');
   const minesResult = document.getElementById('minesResult');
-  let minesFieldData = [], minesOpened = 0, minesBetAmount = 0, minesActive = false, minesMinesCount = 0;
+  let minesFieldData = [], minesOpened = 0, minesBetAmount = 0, minesActive = false, minesMinesCount = 0, minesSessionId = null;
 
   document.getElementById('openMinesGame').addEventListener('click', () => { minesModal.style.display = 'block'; });
   closeMinesBtn.addEventListener('click', () => { minesModal.style.display = 'none'; });
@@ -898,6 +901,7 @@
       const data = await res.json();
       if (data.error) { minesResult.textContent = '❌ ' + data.error; minesStartBtn.disabled = false; return; }
       minesFieldData = data.field; minesOpened = 0; minesBetAmount = bet; minesMinesCount = mines; minesActive = true;
+      minesSessionId = data.sessionId;
       initMinesField();
       minesStartBtn.style.display = 'none'; minesCashoutBtn.style.display = 'block'; minesCashoutBtn.textContent = 'ЗАБРАТЬ (0)'; minesResult.textContent = 'Открывай клетки!';
     } catch (e) { minesResult.textContent = 'Ошибка соединения'; minesStartBtn.disabled = false; }
@@ -914,6 +918,10 @@
         cell.style.background = '#ffaa00'; cell.textContent = '🛡️'; minesResult.textContent = '🛡️ Щит спас от мины!'; return;
       }
       cell.style.background = '#cc0000'; cell.textContent = '💣'; minesActive = false;
+      // сообщаем серверу, что сессия закрыта проигрышем
+      if (minesSessionId) {
+        fetch('/api/mines/lose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, sessionId: minesSessionId }) }).catch(() => {});
+      }
       minesResult.textContent = `❌ Взрыв! Ты потерял ${minesBetAmount} монет.`;
       document.querySelectorAll('#minesField > div').forEach((c, i) => { if (minesFieldData[i]) { c.style.background = '#cc0000'; c.textContent = '💣'; } });
       minesStartBtn.style.display = 'block'; minesStartBtn.disabled = false; minesCashoutBtn.style.display = 'none';
@@ -929,11 +937,11 @@
     if (!minesActive || minesOpened < 1) return;
     minesCashoutBtn.disabled = true; minesResult.textContent = 'Забираем...';
     try {
-      const res = await fetch('/api/mines/cashout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, bet: minesBetAmount, opened: minesOpened, mines: minesMinesCount }) });
+      const res = await fetch('/api/mines/cashout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, sessionId: minesSessionId, opened: minesOpened }) });
       const data = await res.json();
       if (data.error) { minesResult.textContent = '❌ ' + data.error; minesCashoutBtn.disabled = false; return; }
       updateCoins(data.newBalance); minesResult.textContent = `✅ Забрано ${data.winAmount} монет!`; minesActive = false;
-      minesStartBtn.style.display = 'block'; minesStartBtn.disabled = false; minesCashoutBtn.style.display = 'none';
+      minesStartBtn.style.display = 'block'; minesStartBtn.disabled = false; minesCashoutBtn.style.display = 'none'; minesCashoutBtn.disabled = false;
       document.querySelectorAll('#minesField > div').forEach((c, i) => { if (minesFieldData[i]) { c.style.background = '#cc0000'; c.textContent = '💣'; } });
     } catch (e) { minesResult.textContent = 'Ошибка соединения'; minesCashoutBtn.disabled = false; }
   });
@@ -1070,4 +1078,4 @@
   if (tiktokTaskBtn) tiktokTaskBtn.addEventListener('click', () => tg.openTelegramLink('https://t.me/LootHunt_123_bot?start=task_tiktok'));
 </script>
 </body>
- </html>
+</html>
