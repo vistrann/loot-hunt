@@ -29,32 +29,20 @@ function getUserIdFromInitData(initData) {
 
 async function addHistory(client, userId, text) {
     try {
-        await client.query(
-            `INSERT INTO history (telegram_id, text) VALUES ($1, $2)`,
-            [userId, text]
-        );
+        await client.query(`INSERT INTO history (telegram_id, text) VALUES ($1, $2)`, [userId, text]);
     } catch (e) {}
 }
 
 async function addXp(client, userId, xp) {
     try {
-        await client.query(
-            `UPDATE users SET xp = xp + $1 WHERE telegram_id = $2`,
-            [xp, userId]
-        );
-        await client.query(
-            `UPDATE users SET level = GREATEST(1, FLOOR(xp / 100) + 1) WHERE telegram_id = $1`,
-            [userId]
-        );
+        await client.query(`UPDATE users SET xp = xp + $1 WHERE telegram_id = $2`, [xp, userId]);
+        await client.query(`UPDATE users SET level = GREATEST(1, FLOOR(xp / 100) + 1) WHERE telegram_id = $1`, [userId]);
     } catch (e) {}
 }
 
 async function giveGift(client, userId, giftName, giftValue) {
     try {
-        await client.query(
-            `INSERT INTO user_gifts (telegram_id, name, value) VALUES ($1, $2, $3)`,
-            [userId, giftName, giftValue]
-        );
+        await client.query(`INSERT INTO user_gifts (telegram_id, name, value) VALUES ($1, $2, $3)`, [userId, giftName, giftValue]);
     } catch (e) {}
 }
 
@@ -96,7 +84,6 @@ app.post('/bot-webhook', (req, res) => {
     res.sendStatus(200);
 });
 
-// Универсальная функция открытия кейса
 async function openCase(req, res, rewards, cost, caseName) {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -106,7 +93,7 @@ async function openCase(req, res, rewards, cost, caseName) {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        const result = await client.query('SELECT coins, boost_coins, boost_upgrade FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
+        const result = await client.query('SELECT coins, boost_coins FROM users WHERE telegram_id = $1 FOR UPDATE', [userId]);
         if (result.rows.length === 0) throw new Error('Юзер не найден');
         const currentCoins = result.rows[0].coins;
         if (currentCoins < cost) {
@@ -131,9 +118,7 @@ async function openCase(req, res, rewards, cost, caseName) {
         await client.query('UPDATE users SET coins = $1 WHERE telegram_id = $2', [newCoins, userId]);
         await addXp(client, userId, 10);
         await addHistory(client, userId, `${winner.icon} ${winner.name} (+${winner.value})`);
-        if (winner.value >= 15) {
-            await giveGift(client, userId, winner.name, winner.value);
-        }
+        if (winner.value >= 15) await giveGift(client, userId, winner.name, winner.value);
 
         if (winner.chance <= 1) {
             const u = await client.query('SELECT username FROM users WHERE telegram_id = $1', [userId]);
@@ -145,7 +130,6 @@ async function openCase(req, res, rewards, cost, caseName) {
         res.json({ winner, newBalance: newCoins });
     } catch (err) {
         await client.query('ROLLBACK');
-        console.error('Ошибка кейса:', err);
         res.status(500).json({ error: 'Ошибка сервера' });
     } finally { client.release(); }
 }
@@ -481,7 +465,6 @@ app.post('/api/mines/use-shield', async (req, res) => {
     } finally { client.release(); }
 });
 
-// Рулетка (третья мини-игра)
 app.post('/api/roulette/spin', async (req, res) => {
     const { initData, bet, color } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -504,7 +487,7 @@ app.post('/api/roulette/spin', async (req, res) => {
             return res.status(400).json({ error: 'Не хватает монет' });
         }
 
-        const roll = Math.floor(Math.random() * 37); // 0-36
+        const roll = Math.floor(Math.random() * 37);
         let resultColor;
         if (roll === 0) resultColor = 'green';
         else if (roll % 2 === 0) resultColor = 'red';
@@ -539,22 +522,14 @@ app.post('/api/roulette/spin', async (req, res) => {
     } finally { client.release(); }
 });
 
-// Магазин
 app.post('/api/shop/buy', async (req, res) => {
     const { initData, item } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
     const userId = getUserIdFromInitData(initData);
     if (!userId) return res.status(401).json({ error: 'Неверные данные' });
 
-    const prices = {
-        boost_upgrade: 50,
-        shield_mines: 100,
-        boost_coins: 200
-    };
-
-    if (!prices[item]) {
-        return res.status(400).json({ error: 'Неизвестный товар' });
-    }
+    const prices = { boost_upgrade: 50, shield_mines: 100, boost_coins: 200 };
+    if (!prices[item]) return res.status(400).json({ error: 'Неизвестный товар' });
 
     const client = await pool.connect();
     try {
@@ -598,7 +573,6 @@ app.post('/api/shop/inventory', async (req, res) => {
     }
 });
 
-// Магазин подарков (покупка конкретных подарков)
 app.post('/api/shop/gift', async (req, res) => {
     const { initData, giftName, giftValue } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -631,7 +605,23 @@ app.post('/api/shop/gift', async (req, res) => {
     } finally { client.release(); }
 });
 
-// История выпадений
+app.post('/api/gifts', async (req, res) => {
+    const { initData } = req.body;
+    if (!initData) return res.status(401).json({ error: 'Нет данных' });
+    const userId = getUserIdFromInitData(initData);
+    if (!userId) return res.status(401).json({ error: 'Неверные данные' });
+
+    try {
+        const result = await pool.query(
+            'SELECT name, value FROM user_gifts WHERE telegram_id = $1 ORDER BY id DESC LIMIT 20',
+            [userId]
+        );
+        res.json({ gifts: result.rows });
+    } catch (err) {
+        res.status(500).json({ error: 'Ошибка БД' });
+    }
+});
+
 app.post('/api/history', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -640,7 +630,7 @@ app.post('/api/history', async (req, res) => {
 
     try {
         const result = await pool.query(
-            'SELECT text, created_at FROM history WHERE telegram_id = $1 ORDER BY id DESC LIMIT 10',
+            'SELECT text FROM history WHERE telegram_id = $1 ORDER BY id DESC LIMIT 10',
             [userId]
         );
         res.json({ history: result.rows });
@@ -649,7 +639,6 @@ app.post('/api/history', async (req, res) => {
     }
 });
 
-// Топ игроков
 app.post('/api/top', async (req, res) => {
     try {
         const result = await pool.query(
@@ -661,7 +650,6 @@ app.post('/api/top', async (req, res) => {
     }
 });
 
-// Реферальная система
 app.post('/api/ref', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -671,7 +659,6 @@ app.post('/api/ref', async (req, res) => {
     res.json({ link: `https://t.me/LootHunt_123_bot?start=ref_${userId}` });
 });
 
-// Админ-API
 app.post('/api/admin/users', async (req, res) => {
     const { initData } = req.body;
     if (!initData) return res.status(401).json({ error: 'Нет данных' });
@@ -768,13 +755,6 @@ app.listen(port, '0.0.0.0', async () => {
             created_at TIMESTAMP DEFAULT NOW()
         );
     `);
-
-    await pool.query(`
-    CREATE TABLE IF NOT EXISTS referrals (
-        referrer_id BIGINT,
-        invited_id BIGINT PRIMARY KEY
-    );
-`);
     await pool.query(`
         CREATE TABLE IF NOT EXISTS user_gifts (
             id SERIAL PRIMARY KEY,
@@ -782,6 +762,12 @@ app.listen(port, '0.0.0.0', async () => {
             name TEXT,
             value INTEGER,
             created_at TIMESTAMP DEFAULT NOW()
+        );
+    `);
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS referrals (
+            referrer_id BIGINT,
+            invited_id BIGINT PRIMARY KEY
         );
     `);
     console.log('База данных готова');
