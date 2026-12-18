@@ -851,11 +851,14 @@
       const data = await res.json();
       if (data.error) { upgradeResult.textContent = '❌ ' + data.error; upgradeBtn.disabled = false; spinning = false; return; }
       const baseAngle = data.angle || 0;
-      const extraTurns = 3 * 360;
-      let newAngle = currentArrowAngle + extraTurns + baseAngle;
-      if (newAngle <= currentArrowAngle) newAngle += 360;
-      currentArrowAngle = newAngle;
-      upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
+const extraTurns = 3 * 360;
+const currentMod = ((currentArrowAngle % 360) + 360) % 360;
+const targetMod = ((baseAngle % 360) + 360) % 360;
+let delta = targetMod - currentMod;
+if (delta < 0) delta += 360;
+const newAngle = currentArrowAngle + extraTurns + delta;
+currentArrowAngle = newAngle;
+upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;    upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
       setTimeout(() => {
         updateCoins(data.newBalance);
         upgradeResult.textContent = data.win ? `✅ Выигрыш! +${target - bet} монет` : `❌ Проигрыш -${bet} монет`;
