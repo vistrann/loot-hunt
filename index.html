@@ -102,14 +102,14 @@
 <body>
   <header class="top-bar">
     <div class="balance-pill">
-      <span style="color: var(--gold); font-size: 18px;">⭐</span>
+      <span style="color: var(--gold); font-size: 18px;">🪙</span>
       <span id="coins">0</span>
     </div>
     <button id="depositBtn" class="btn-top-deposit">Пополнить</button>
   </header>
 
   <div class="beta-warning">
-    ⚠️ Бета режим. Возможны незначительные баги.
+    ⚠️ Бета-режим. Апгрейд временно может показывать результат с погрешностью.
   </div>
 
   <main class="content">
@@ -181,6 +181,12 @@
           <h3>Зоокейс</h3>
           <span class="price">12 монет</span>
           <button id="openZooCase">ОТКРЫТЬ</button>
+        </div>
+        <div class="case-card">
+          <div style="font-size: 38px;">🏆</div>
+          <h3>Legacy</h3>
+          <span class="price">25 монет</span>
+          <button id="openLegacyCase">ОТКРЫТЬ</button>
         </div>
       </div>
     </section>
@@ -260,6 +266,11 @@
       </div>
 
       <div style="background: var(--card); padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); margin-top: 14px;">
+        <h3 style="color: var(--gold); margin-top: 0;">🏅 Достижения</h3>
+        <div id="achievementsList" style="text-align: left; font-size: 13px; color: var(--muted);">Загрузка...</div>
+      </div>
+
+      <div style="background: var(--card); padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); margin-top: 14px;">
         <h3 style="color: var(--gold); margin-top: 0;">🏆 Топ игроков</h3>
         <div id="topList" style="text-align: left; font-size: 13px; color: var(--muted);"></div>
       </div>
@@ -274,7 +285,6 @@
     <button class="nav-btn" data-tab="tab-profile">Профиль</button>
   </nav>
 
-  <!-- Модалки -->
   <div id="depositModal" class="modal">
     <div class="modal-inner">
       <h3 style="color: var(--gold); margin-top: 0;">Пополнение баланса</h3>
@@ -339,36 +349,43 @@
     </div>
   </div>
 
-<div id="upgradeModal" class="modal">
-  <div class="modal-inner">
-    <h2 style="color: var(--gold);">🎰 Апгрейд</h2>
-    <div id="upgradeCircle" style="position: relative; width: 250px; height: 250px; margin: 0 auto 18px; border-radius: 50%; background: conic-gradient(#44cc44 0% 50%, #cc4444 50% 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
-      <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
-        <span id="upgradeCenterText" style="color: var(--gold); font-weight: 700; font-size: 19px;">50%</span>
+  <div id="upgradeModal" class="modal">
+    <div class="modal-inner">
+      <h2 style="color: var(--gold);">🎰 Апгрейд</h2>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" id="upgTabCoins" style="flex:1; padding:8px;">🪙 Монеты</button>
+        <button type="button" id="upgTabGifts" style="flex:1; padding:8px;">🎁 Подарки</button>
       </div>
-      <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 110px; background: var(--gold); transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
-      <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: var(--gold); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px var(--gold);"></div>
-    </div>
-    <label style="color: var(--muted); font-size: 13px;">Ставка (монет):</label>
-    <input id="upgradeBet" type="number" min="1" value="10" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #11182b; color: #fff; margin: 8px 0;">
-    <label style="color: var(--muted); font-size: 13px; display: block; margin-top: 8px;">Цель (монет):</label>
-    <input id="upgradeTarget" type="number" min="2" value="20" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #11182b; color: #fff; margin: 8px 0;">
-    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-      <button type="button" class="upg-mult" data-mult="2" style="flex: 1; padding: 9px;">×2</button>
-      <button type="button" class="upg-mult" data-mult="4" style="flex: 1; padding: 9px;">×4</button>
-      <button type="button" class="upg-mult" data-mult="8" style="flex: 1; padding: 9px;">×8</button>
-    </div>
-    <button id="upgradeBtn" style="width: 100%; margin-top: 8px;">УЛУЧШИТЬ</button>
-    <p id="upgradeResult" style="color: var(--gold); font-weight: 700; min-height: 22px; margin-top: 8px;"></p>
-    <div style="margin: 12px 0 6px;">
-      <div style="height: 22px; background: #2a375e; border-radius: 11px; overflow: hidden; border: 1px solid var(--border);">
-        <div id="upgradeBar" style="height: 100%; width: 50%; background: linear-gradient(90deg, #44cc44, #88ee88); transition: width .25s;"></div>
+      <div id="upgGiftsPanel" style="display:none; margin-bottom:10px;">
+        <select id="upgGiftSelect" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:#11182b; color:#fff;"></select>
       </div>
-      <div id="upgradeChanceLabel" style="color: var(--gold); font-weight: 700; margin-top: 6px; font-size: 15px;">Шанс: 50%</div>
+      <div id="upgradeCircle" style="position: relative; width: 250px; height: 250px; margin: 0 auto 18px; border-radius: 50%; background: conic-gradient(#44cc44 0% 50%, #cc4444 50% 100%); box-shadow: 0 0 40px #000a, inset 0 0 20px #ffffff11; --chance: 50%;">
+        <div style="position: absolute; inset: 30px; border-radius: 50%; background: #0c1121; display: flex; align-items: center; justify-content: center;">
+          <span id="upgradeCenterText" style="color: var(--gold); font-weight: 700; font-size: 19px;">50%</span>
+        </div>
+        <div id="upgradeArrow" style="position: absolute; top: 50%; left: 50%; width: 4px; height: 110px; background: var(--gold); transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); border-radius: 2px;"></div>
+        <div style="position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; background: var(--gold); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px var(--gold);"></div>
+      </div>
+      <label style="color: var(--muted); font-size: 13px;">Ставка (монет):</label>
+      <input id="upgradeBet" type="number" min="1" value="10" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #11182b; color: #fff; margin: 8px 0;">
+      <label style="color: var(--muted); font-size: 13px; display: block; margin-top: 8px;">Цель (монет):</label>
+      <input id="upgradeTarget" type="number" min="2" value="20" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #11182b; color: #fff; margin: 8px 0;">
+      <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+        <button type="button" class="upg-mult" data-mult="2" style="flex: 1; padding: 9px;">×2</button>
+        <button type="button" class="upg-mult" data-mult="4" style="flex: 1; padding: 9px;">×4</button>
+        <button type="button" class="upg-mult" data-mult="8" style="flex: 1; padding: 9px;">×8</button>
+      </div>
+      <button id="upgradeBtn" style="width: 100%; margin-top: 8px;">УЛУЧШИТЬ</button>
+      <p id="upgradeResult" style="color: var(--gold); font-weight: 700; min-height: 22px; margin-top: 8px;"></p>
+      <div style="margin: 12px 0 6px;">
+        <div style="height: 22px; background: #2a375e; border-radius: 11px; overflow: hidden; border: 1px solid var(--border);">
+          <div id="upgradeBar" style="height: 100%; width: 50%; background: linear-gradient(90deg, #44cc44, #88ee88); transition: width .25s;"></div>
+        </div>
+        <div id="upgradeChanceLabel" style="color: var(--gold); font-weight: 700; margin-top: 6px; font-size: 15px;">Шанс: 50%</div>
+      </div>
+      <button id="closeUpgradeBtn" style="width: 100%; background: transparent; border: 1px solid var(--red); color: var(--red); margin-top: 10px;">Закрыть</button>
     </div>
-    <button id="closeUpgradeBtn" style="width: 100%; background: transparent; border: 1px solid var(--red); color: var(--red); margin-top: 10px;">Закрыть</button>
   </div>
-</div>
 
   <div id="minesModal" class="modal">
     <div class="modal-inner">
@@ -521,6 +538,13 @@
     { name: "Дракон", value: 100, chance: 0.1, icon: "🐉", rarity: "mythic" }
   ];
 
+  const legacyRewards = [
+    { name: "Монета", value: 2, chance: 55, icon: "🪙", rarity: "common" },
+    { name: "Алмаз", value: 10, chance: 30, icon: "💎", rarity: "rare" },
+    { name: "Шар гаданий", value: 30, chance: 12, icon: "🔮", rarity: "epic" },
+    { name: "Корона", value: 100, chance: 3, icon: "👑", rarity: "legendary" }
+  ];
+
   const tg = window.Telegram?.WebApp || { initData: "", expand: () => {} };
   tg.expand();
 
@@ -564,6 +588,7 @@
         loadTop();
         loadRef();
         loadGifts();
+        loadAchievements();
       }
     });
   });
@@ -600,6 +625,7 @@
     else if (type === 'elemental') { caseModalTitle.textContent = '🌪️ Элементальный'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 12 МОНЕТ'; caseOpenBtn.onclick = () => openCase('elemental', '/api/open-elemental-case', 12, elementalRewards); label.textContent = 'ЭЛЕМЕНТ'; }
     else if (type === 'daily') { caseModalTitle.textContent = '🎁 Ежедневный'; caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО'; caseOpenBtn.onclick = () => openCase('daily', '/api/daily', 0, dailyRewards); label.textContent = 'БОНУС'; }
     else if (type === 'zoo') { caseModalTitle.textContent = '🐾 Зоокейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 12 МОНЕТ'; caseOpenBtn.onclick = () => openCase('zoo', '/api/open-zoo-case', 12, zooRewards); label.textContent = 'ЗОО'; }
+    else if (type === 'legacy') { caseModalTitle.textContent = '🏆 Legacy кейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 25 МОНЕТ'; caseOpenBtn.onclick = () => openCase('legacy', '/api/open-legacy-case', 25, legacyRewards); label.textContent = 'LEGACY'; }
     caseOpenBtn.disabled = false;
   }
 
@@ -610,6 +636,7 @@
   document.getElementById('openElementalCase').addEventListener('click', () => openCaseModal('elemental'));
   document.getElementById('dailyBtn').addEventListener('click', () => openCaseModal('daily'));
   document.getElementById('openZooCase').addEventListener('click', () => openCaseModal('zoo'));
+  document.getElementById('openLegacyCase').addEventListener('click', () => openCaseModal('legacy'));
   caseCloseBtn.addEventListener('click', () => caseModal.style.display = 'none');
 
   function fillReel(rewardList, winner) {
@@ -678,7 +705,6 @@
     }
   }
 
-  // Пополнение
   const depositBtn = document.getElementById('depositBtn');
   const depositModal = document.getElementById('depositModal');
   const closeModalBtn = document.getElementById('closeModalBtn');
@@ -704,7 +730,6 @@
     });
   });
 
-  // Админка
   const adminPanel = document.getElementById('adminPanel');
   const adminCloseBtn = document.getElementById('adminCloseBtn');
   const adminTargetId = document.getElementById('adminTargetId');
@@ -762,7 +787,6 @@
     } catch (e) { alert('Ошибка соединения'); }
   });
 
-  // Ежедневный таймер
   let dailyTimerInterval = null;
   async function checkDailyStatus() {
     if (!tg.initData) return;
@@ -795,7 +819,6 @@
     dailyTimer.textContent = ''; dailyBtn.disabled = false; dailyBtn.style.opacity = '1';
   }
 
-  // Апгрейд
   const upgradeModal = document.getElementById('upgradeModal');
   const closeUpgradeBtn = document.getElementById('closeUpgradeBtn');
   const upgradeBet = document.getElementById('upgradeBet');
@@ -811,6 +834,41 @@
   document.getElementById('openUpgradeGame').addEventListener('click', () => { upgradeModal.style.display = 'block'; });
   closeUpgradeBtn.addEventListener('click', () => { upgradeModal.style.display = 'none'; });
 
+  const upgTabCoins = document.getElementById('upgTabCoins');
+  const upgTabGifts = document.getElementById('upgTabGifts');
+  const upgGiftsPanel = document.getElementById('upgGiftsPanel');
+  const upgGiftSelect = document.getElementById('upgGiftSelect');
+  let upgMode = 'coins';
+
+  function setUpgMode(mode) {
+    upgMode = mode;
+    upgGiftsPanel.style.display = mode === 'gifts' ? 'block' : 'none';
+    upgTabCoins.style.background = mode === 'coins' ? '#2a375e' : '';
+    upgTabCoins.style.color = mode === 'coins' ? '#fff' : '#9aa7c7';
+    upgTabGifts.style.background = mode === 'gifts' ? '#2a375e' : '';
+    upgTabGifts.style.color = mode === 'gifts' ? '#fff' : '#9aa7c7';
+    if (mode === 'gifts') loadGiftsForUpgrade();
+  }
+  upgTabCoins.onclick = () => setUpgMode('coins');
+  upgTabGifts.onclick = () => setUpgMode('gifts');
+
+  async function loadGiftsForUpgrade() {
+    if (!tg.initData) return;
+    const res = await fetch('/api/gifts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData: tg.initData }) });
+    const data = await res.json();
+    upgGiftSelect.innerHTML = (data.gifts || []).map(g => `<option value="${g.id}|${g.value}">${g.name} — ${g.value} 🪙</option>`).join('') || '<option value="">Нет подарков</option>';
+    if (data.gifts && data.gifts.length) {
+      const [, val] = upgGiftSelect.value.split('|');
+      upgradeBet.value = val;
+      upgradeTarget.value = val * 2;
+      updateUpgradeChance();
+    }
+  }
+  upgGiftSelect?.addEventListener('change', () => {
+    const [, val] = upgGiftSelect.value.split('|');
+    if (val) { upgradeBet.value = val; upgradeTarget.value = val * 2; updateUpgradeChance(); }
+  });
+
   function updateUpgradeChance() {
     const bet = parseInt(upgradeBet.value) || 1;
     const target = parseInt(upgradeTarget.value) || 2;
@@ -821,7 +879,6 @@
     upgradeChanceLabel.textContent = `Шанс: ${chance}%`;
     upgradeBar.style.width = `${chance}%`;
     upgradeCircle.style.setProperty('--chance', chance + '%');
-    // Зелёная дуга: сектор 0..chance% (по часовой от 12 часов), остальное — красное
     upgradeCircle.style.background = `conic-gradient(#44cc44 0% ${chance}%, #cc4444 ${chance}% 100%)`;
   }
   upgradeBet.addEventListener('input', updateUpgradeChance);
@@ -841,6 +898,36 @@
   let spinning = false;
   upgradeBtn.addEventListener('click', async () => {
     if (spinning) return;
+
+    if (upgMode === 'gifts') {
+      const [giftId, giftValue] = upgGiftSelect.value.split('|');
+      const targetValue = parseInt(upgradeTarget.value);
+      if (!giftId) return alert('Выбери подарок');
+      if (!targetValue || targetValue <= parseInt(giftValue)) return alert('Цель должна быть больше подарка');
+      spinning = true; upgradeBtn.disabled = true; upgradeResult.textContent = 'Крутим...';
+      try {
+        const res = await fetch('/api/upgrade-gift', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData: tg.initData, giftId: parseInt(giftId), targetValue })});
+        const data = await res.json();
+        if (data.error) { upgradeResult.textContent = '❌ ' + data.error; upgradeBtn.disabled = false; spinning = false; return; }
+        const baseAngle = data.angle || 0;
+        const extraTurns = 3 * 360;
+        const currentMod = ((currentArrowAngle % 360) + 360) % 360;
+        const targetMod = ((baseAngle % 360) + 360) % 360;
+        let delta = targetMod - currentMod;
+        if (delta < 0) delta += 360;
+        const newAngle = currentArrowAngle + extraTurns + delta;
+        currentArrowAngle = newAngle;
+        upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
+        setTimeout(() => {
+          upgradeResult.textContent = data.win ? `✅ Подарок улучшен до ${targetValue} 🪙!` : `❌ Подарок сгорел`;
+          if (data.win) launchConfetti();
+          upgradeBtn.disabled = false; spinning = false;
+          loadGiftsForUpgrade();
+        }, 1500);
+      } catch (e) { upgradeResult.textContent = 'Ошибка соединения'; upgradeBtn.disabled = false; spinning = false; }
+      return;
+    }
+
     const bet = parseInt(upgradeBet.value);
     const target = parseInt(upgradeTarget.value);
     if (!bet || bet < 1) return alert('Введите ставку');
@@ -851,14 +938,14 @@
       const data = await res.json();
       if (data.error) { upgradeResult.textContent = '❌ ' + data.error; upgradeBtn.disabled = false; spinning = false; return; }
       const baseAngle = data.angle || 0;
-const extraTurns = 3 * 360;
-const currentMod = ((currentArrowAngle % 360) + 360) % 360;
-const targetMod = ((baseAngle % 360) + 360) % 360;
-let delta = targetMod - currentMod;
-if (delta < 0) delta += 360;
-const newAngle = currentArrowAngle + extraTurns + delta;
-currentArrowAngle = newAngle;
-upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;    upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
+      const extraTurns = 3 * 360;
+      const currentMod = ((currentArrowAngle % 360) + 360) % 360;
+      const targetMod = ((baseAngle % 360) + 360) % 360;
+      let delta = targetMod - currentMod;
+      if (delta < 0) delta += 360;
+      const newAngle = currentArrowAngle + extraTurns + delta;
+      currentArrowAngle = newAngle;
+      upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`;
       setTimeout(() => {
         updateCoins(data.newBalance);
         upgradeResult.textContent = data.win ? `✅ Выигрыш! +${target - bet} монет` : `❌ Проигрыш -${bet} монет`;
@@ -868,7 +955,6 @@ upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`; 
     } catch (e) { upgradeResult.textContent = 'Ошибка соединения'; upgradeBtn.disabled = false; spinning = false; }
   });
 
-  // Мины
   const minesModal = document.getElementById('minesModal');
   const closeMinesBtn = document.getElementById('closeMinesBtn');
   const minesBet = document.getElementById('minesBet');
@@ -921,7 +1007,6 @@ upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`; 
         cell.style.background = '#ffaa00'; cell.textContent = '🛡️'; minesResult.textContent = '🛡️ Щит спас от мины!'; return;
       }
       cell.style.background = '#cc0000'; cell.textContent = '💣'; minesActive = false;
-      // сообщаем серверу, что сессия закрыта проигрышем
       if (minesSessionId) {
         fetch('/api/mines/lose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, sessionId: minesSessionId }) }).catch(() => {});
       }
@@ -949,7 +1034,6 @@ upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`; 
     } catch (e) { minesResult.textContent = 'Ошибка соединения'; minesCashoutBtn.disabled = false; }
   });
 
-  // Рулетка
   const rouletteModal = document.getElementById('rouletteModal');
   const closeRouletteBtn = document.getElementById('closeRouletteBtn');
   const rouletteBet = document.getElementById('rouletteBet');
@@ -971,7 +1055,6 @@ upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`; 
     });
   });
 
-  // Магазин
   document.querySelectorAll('.shop-buy-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const item = btn.dataset.item; btn.disabled = true;
@@ -1046,6 +1129,22 @@ upgradeArrow.style.transform = `translate(-50%, -100%) rotate(${newAngle}deg)`; 
       const list = document.getElementById('giftsList');
       if (list && data.gifts) {
         list.innerHTML = data.gifts.map(g => `<div>🎁 ${g.name} — ${g.value} 🪙</div>`).join('') || 'Пока пусто';
+      }
+    } catch (e) {}
+  }
+
+  async function loadAchievements() {
+    if (!tg.initData) return;
+    try {
+      const res = await fetch('/api/achievements', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData: tg.initData }) });
+      const data = await res.json();
+      const list = document.getElementById('achievementsList');
+      if (list && data.achievements) {
+        list.innerHTML = data.achievements.map(a =>
+          `<div style="padding:6px 0; border-bottom:1px solid #ffffff11; opacity:${a.got ? 1 : 0.5}">
+            ${a.got ? '✅' : '🔒'} <b>${a.title}</b> — ${a.desc} <span style="color:var(--gold)">+${a.reward} 🪙</span>
+          </div>`
+        ).join('');
       }
     } catch (e) {}
   }
