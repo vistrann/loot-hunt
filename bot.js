@@ -9,7 +9,6 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false }
 });
 
-// Кэш последней темы (для форум-чатов в личке)
 const lastTopicByChat = new Map();
 function getThreadOpts(chatId) {
     const t = lastTopicByChat.get(chatId);
@@ -17,44 +16,34 @@ function getThreadOpts(chatId) {
 }
 
 bot.on('pre_checkout_query', async (query) => {
-    try {
-        await bot.answerPreCheckoutQuery(query.id, true);
-    } catch (error) {
+    try { await bot.answerPreCheckoutQuery(query.id, true); }
+    catch (error) {
         console.error('Ошибка pre_checkout:', error);
         await bot.answerPreCheckoutQuery(query.id, false, { error_message: 'Ошибка' });
     }
 });
 
 bot.on('message', async (msg) => {
-    // Запоминаем тему, если пришло из форум-чата
-    if (msg.message_thread_id) {
-        lastTopicByChat.set(msg.chat.id, msg.message_thread_id);
-    }
+    if (msg.message_thread_id) lastTopicByChat.set(msg.chat.id, msg.message_thread_id);
 
     if (msg.successful_payment) {
         const payment = msg.successful_payment;
         const payload = payment.invoice_payload;
         const userId = msg.from.id;
         const coinsToAdd = parseInt(payload, 10);
-
         try {
             await pool.query(
                 `INSERT INTO users (telegram_id, coins) VALUES ($1, $2)
-                 ON CONFLICT (telegram_id) 
-                 DO UPDATE SET coins = users.coins + $2`,
+                 ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + $2`,
                 [userId, coinsToAdd]
             );
             await bot.sendMessage(userId, `✅ Успешно пополнено на ${coinsToAdd} монет!`, getThreadOpts(userId));
-        } catch (err) {
-            console.error('Ошибка при начислении монет:', err);
-        }
+        } catch (err) { console.error('Ошибка при начислении монет:', err); }
         return;
     }
 
     if (msg.from && msg.from.id === 1622322912) {
-        let text = null;
-        let photo = null;
-
+        let text = null, photo = null;
         if (msg.photo && msg.photo.length) {
             photo = msg.photo[msg.photo.length - 1].file_id;
             text = msg.caption || '';
@@ -62,21 +51,15 @@ bot.on('message', async (msg) => {
             text = msg.text.replace(/^\/broadcast\s*/, '');
         } else if (msg.text && !msg.text.startsWith('/')) {
             text = msg.text;
-        } else {
-            return;
-        }
-
+        } else { return; }
         if (!text && !photo) return;
 
         try {
             const result = await pool.query('SELECT telegram_id FROM users');
             for (const row of result.rows) {
                 try {
-                    if (photo) {
-                        await bot.sendPhoto(row.telegram_id, photo, { caption: text, parse_mode: 'HTML' });
-                    } else {
-                        await bot.sendMessage(row.telegram_id, text, { parse_mode: 'HTML' });
-                    }
+                    if (photo) await bot.sendPhoto(row.telegram_id, photo, { caption: text, parse_mode: 'HTML' });
+                    else await bot.sendMessage(row.telegram_id, text, { parse_mode: 'HTML' });
                 } catch (e) {}
             }
             bot.sendMessage(msg.chat.id, `✅ Отправлено ${result.rows.length} пользователям`);
@@ -108,10 +91,32 @@ async function setWebhook(url) {
     try {
         await bot.setWebHook(`${url}/bot-webhook`);
         console.log(`Вебхук установлен на: ${url}/bot-webhook`);
-    } catch (error) {
-        console.error('Ошибка установки вебхука:', error);
-    }
+    } catch (error) { console.error('Ошибка установки вебхука:', error); }
 }
+
+// /newcode <код> <лимит> <награда> — только для админа
+bot.onText(/\/newcode(?:\s+(\S+))?(?:\s+(\d+))?(?:\s+(\d+))?/, async (msg, match) => {
+    if (msg.from.id !== 1622322912) return;
+    const code = match[1];
+    const limit = match[2] ? parseInt(match[2]) : 100;
+    const reward = match[3] ? parseInt(match[3]) : 3;
+
+    if (!code) return bot.sendMessage(msg.chat.id, '❌ Формат: /newcode КОД ЛИМИТ НАГРАДА\nПример: /newcode loothunt 100 10');
+    if (isNaN(limit) || limit < 1) return bot.sendMessage(msg.chat.id, '❌ Лимит должен быть > 0');
+    if (isNaN(reward) || reward < 1) return bot.sendMessage(msg.chat.id, '❌ Награда должна быть > 0');
+
+    try {
+        await pool.query(
+            `INSERT INTO promo_codes (code, reward, max_uses, used_count) VALUES ($1, $2, $3, 0)
+             ON CONFLICT (code) DO UPDATE SET reward = $2, max_uses = $3, used_count = 0`,
+            [code, reward, limit]
+        );
+        await pool.query('DELETE FROM promo_used WHERE code = $1', [code]);
+        bot.sendMessage(msg.chat.id, `✅ Код <code>${code}</code> создан!\n👥 Лимит: ${limit} игроков\n🪙 Награда: ${reward} монет`, { parse_mode: 'HTML' });
+    } catch (err) {
+        bot.sendMessage(msg.chat.id, '❌ Ошибка БД');
+    }
+});
 
 bot.onText(/\/give (\d+) (\d+)/, async (msg, match) => {
     if (msg.from.id !== 1622322912) return bot.sendMessage(msg.chat.id, '❌ Нет прав');
@@ -125,9 +130,7 @@ bot.onText(/\/give (\d+) (\d+)/, async (msg, match) => {
             [targetId, amount]
         );
         bot.sendMessage(msg.chat.id, `✅ Начислено ${amount} пользователю ${targetId}`);
-    } catch (err) {
-        bot.sendMessage(msg.chat.id, '❌ Ошибка БД');
-    }
+    } catch (err) { bot.sendMessage(msg.chat.id, '❌ Ошибка БД'); }
 });
 
 bot.onText(/\/start(.*)/, async (msg, match) => {
@@ -155,13 +158,11 @@ bot.onText(/\/start(.*)/, async (msg, match) => {
                 const check = await pool.query('SELECT 1 FROM referrals WHERE invited_id = $1', [invitedId]);
                 if (check.rows.length === 0) {
                     await pool.query('INSERT INTO referrals (referrer_id, invited_id) VALUES ($1, $2)', [referrerId, invitedId]);
-                    // +50 рефереру
                     await pool.query(
                         `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
                          ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
                         [referrerId]
                     );
-                    // +50 приглашённому
                     await pool.query(
                         `INSERT INTO users (telegram_id, coins) VALUES ($1, 50)
                          ON CONFLICT (telegram_id) DO UPDATE SET coins = users.coins + 50`,
@@ -186,9 +187,7 @@ bot.onText(/\/start(.*)/, async (msg, match) => {
         }
     };
 
-    try {
-        await bot.sendMessage(chatId, text, options);
-    } catch (err) {}
+    try { await bot.sendMessage(chatId, text, options); } catch (err) {}
 });
 
 bot.onText(/\/top/, async (msg) => {
@@ -203,9 +202,7 @@ bot.onText(/\/top/, async (msg) => {
             text += `${place} ID: <code>${user.telegram_id}</code> — 🪙 <b>${user.coins}</b>\n`;
         });
         await bot.sendMessage(chatId, text, { parse_mode: 'HTML' });
-    } catch (err) {
-        bot.sendMessage(chatId, '❌ Ошибка');
-    }
+    } catch (err) { bot.sendMessage(chatId, '❌ Ошибка'); }
 });
 
 bot.onText(/\/task/, async (msg) => {
@@ -227,9 +224,7 @@ bot.on('photo', async (msg) => {
             { parse_mode: 'HTML' }
         );
         await bot.sendMessage(chatId, '✅ Скриншот получен!');
-    } catch (err) {
-        await bot.sendMessage(chatId, '❌ Ошибка отправки');
-    }
+    } catch (err) { await bot.sendMessage(chatId, '❌ Ошибка отправки'); }
 });
 
 bot.onText(/\/resetdaily (\d+)/, async (msg, match) => {
@@ -239,9 +234,7 @@ bot.onText(/\/resetdaily (\d+)/, async (msg, match) => {
     try {
         await pool.query('UPDATE users SET last_bonus = NULL WHERE telegram_id = $1', [targetId]);
         bot.sendMessage(msg.chat.id, `✅ Таймер сброшен для ${targetId}`);
-    } catch (err) {
-        bot.sendMessage(msg.chat.id, '❌ Ошибка БД');
-    }
+    } catch (err) { bot.sendMessage(msg.chat.id, '❌ Ошибка БД'); }
 });
 
 module.exports = { bot, pool, setWebhook, createInvoiceLink };
