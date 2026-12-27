@@ -436,13 +436,18 @@
     </div>
   </div>
 
-  <!-- Coinflip -->
+  <!-- Coinflip (исправлен) -->
   <div id="coinflipModal" class="modal">
     <div class="modal-inner">
       <h2 style="color:var(--gold);">🪙 Монетка</h2>
       <label style="color:var(--muted);font-size:13px;">Ставка:</label>
       <input id="coinflipBet" type="number" min="1" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#11182b;color:#fff;margin:8px 0;">
-      <div id="coinflipCoin" style="width:120px;height:120px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe28a,#c98a00);display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 8px 20px #0008;">🪙</div>
+      <div style="perspective:600px;width:120px;height:120px;margin:10px auto;">
+        <div id="coinflipCoin" style="width:120px;height:120px;position:relative;transform-style:preserve-3d;transition:transform 1.5s;">
+          <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe28a,#c98a00);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 8px 20px #0008;backface-visibility:hidden;">О</div>
+          <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e0e0e0,#888);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 8px 20px #0008;backface-visibility:hidden;transform:rotateY(180deg);">Р</div>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button id="coinHeadsBtn" style="flex:1;">ОРЁЛ</button>
         <button id="coinTailsBtn" style="flex:1;">РЕШКА</button>
@@ -452,7 +457,7 @@
     </div>
   </div>
 
-  <!-- Rocket -->
+  <!-- Rocket (пошаговая) -->
   <div id="rocketModal" class="modal">
     <div class="modal-inner">
       <h2 style="color:var(--gold);">🚀 Ракета</h2>
@@ -461,6 +466,7 @@
       <label style="color:var(--muted);font-size:13px;">Ставка:</label>
       <input id="rocketBet" type="number" min="1" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#11182b;color:#fff;margin:8px 0;">
       <button id="rocketStartBtn" style="width:100%;">ЗАПУСТИТЬ</button>
+      <button id="rocketStepBtn" style="width:100%;display:none;margin-top:8px;">ЛЕТЕТЬ</button>
       <button id="rocketCashoutBtn" style="width:100%;background:linear-gradient(180deg,#66cc66,#338833);color:#fff;display:none;margin-top:8px;">ЗАБРАТЬ</button>
       <p id="rocketResult" style="color:var(--gold);font-weight:700;min-height:22px;"></p>
       <button id="closeRocketBtn" style="width:100%;background:transparent;border:1px solid var(--red);color:var(--red);margin-top:10px;">Закрыть</button>
@@ -662,7 +668,7 @@
 
   async function apiPost(url, body={}) {
     if (isTelegram) body.initData = tg.initData;
-    const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify(body) });
     return r.json();
   }
 
@@ -675,7 +681,7 @@
       return;
     }
     try {
-      const r = await fetch('/api/auth/me', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+      const r = await fetch('/api/auth/me', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body:'{}' });
       if (r.ok) {
         const data = await r.json();
         sessionUserId = data.telegram_id;
@@ -710,7 +716,7 @@
   });
 
   document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await fetch('/api/auth/logout', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    await fetch('/api/auth/logout', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body:'{}' });
     location.reload();
   });
 
@@ -719,7 +725,7 @@
       let data;
       if (isTelegram) data = await apiPost('/api/me');
       else {
-        const r = await fetch('/api/auth/me', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+        const r = await fetch('/api/auth/me', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body:'{}' });
         data = await r.json();
       }
       if (data.coins !== undefined) updateCoins(data.coins);
@@ -768,9 +774,8 @@
   }
 
   // ===== ТЕМА =====
-  const themeToggle = document.getElementById('themeToggle');
   if (localStorage.getItem('lh_theme') === 'light') document.body.classList.add('light');
-  themeToggle?.addEventListener('click', () => {
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
     document.body.classList.toggle('light');
     localStorage.setItem('lh_theme', document.body.classList.contains('light') ? 'light' : 'dark');
   });
@@ -939,7 +944,6 @@
         animateReel(rewardList, data.winner, data.newBalance, `Выпало: ${data.winner.name}`, data.pendingId);
       }
       if (type === 'daily') setTimeout(checkDailyStatus, 5500);
-      progressTask('open_2_cases', 1);
     } catch (err) {
       caseResult.textContent = 'Ошибка соединения';
       caseOpenBtn.disabled = false;
@@ -1064,19 +1068,13 @@
   }
 
   // ===== КЕЙС-СЮРПРИЗ =====
-  let surpriseInterval = null;
   async function checkSurpriseStatus() {
     try {
       const data = await apiPost('/api/surprise/status');
       const btn = document.getElementById('surpriseBtn');
       const timer = document.getElementById('surpriseTimer');
-      if (data.available) {
-        btn.disabled = false;
-        timer.textContent = 'Доступно!';
-      } else {
-        btn.disabled = true;
-        timer.textContent = 'Жди 30 минут...';
-      }
+      if (data.available) { btn.disabled = false; timer.textContent = 'Доступно!'; }
+      else { btn.disabled = true; timer.textContent = 'Жди 30 минут...'; }
     } catch (e) {}
   }
   document.getElementById('surpriseBtn').addEventListener('click', async () => {
@@ -1132,10 +1130,6 @@
         });
       }
     } catch (e) {}
-  }
-  function progressTask(key, add) {
-    // Просто перезагружаем задания, сервер сам обновляет прогресс при игре
-    if (document.getElementById('tab-tasks').style.display !== 'none') loadDailyTasks();
   }
 
   // ===== АПГРЕЙД =====
@@ -1496,7 +1490,7 @@
     } catch (e) { document.getElementById('plinkoResult').textContent = 'Ошибка соединения'; document.getElementById('plinkoDropBtn').disabled=false; }
   });
 
-  // ===== МОНЕТКА =====
+  // ===== МОНЕТКА (исправлена) =====
   document.getElementById('openCoinflipGame').addEventListener('click', () => { document.getElementById('coinflipModal').style.display='block'; });
   document.getElementById('closeCoinflipBtn').addEventListener('click', () => { document.getElementById('coinflipModal').style.display='none'; });
   async function coinflipPlay(choice) {
@@ -1509,28 +1503,26 @@
       const data = await apiPost('/api/coinflip', { bet, choice });
       if (data.error) { document.getElementById('coinflipResult').textContent = '❌ ' + data.error; document.getElementById('coinHeadsBtn').disabled=false; document.getElementById('coinTailsBtn').disabled=false; return; }
       const coin = document.getElementById('coinflipCoin');
-      coin.style.transform = 'rotateY(1800deg)';
-      coin.style.transition = 'transform 1.5s';
+      coin.style.transform = `rotateY(${choice === 'heads' ? 1800 : 1980}deg)`;
       setTimeout(() => {
         updateCoins(data.newBalance);
-        document.getElementById('coinflipResult').textContent = data.win ? `✅ Выигрыш! Выпало: ${data.result}` : `❌ Проигрыш. Выпало: ${data.result}`;
+        document.getElementById('coinflipResult').textContent = data.win ? `✅ Выигрыш! Выпало: ${data.resultRu}` : `❌ Проигрыш. Выпало: ${data.resultRu}`;
         if (data.win) { haptic('win'); launchConfetti(); } else haptic('lose');
         document.getElementById('coinHeadsBtn').disabled=false;
         document.getElementById('coinTailsBtn').disabled=false;
-        coin.style.transform = 'rotateY(0deg)';
         coin.style.transition = 'none';
+        coin.style.transform = 'rotateY(0deg)';
+        setTimeout(() => { coin.style.transition = 'transform 1.5s'; }, 50);
       }, 1500);
     } catch (e) { document.getElementById('coinflipResult').textContent = 'Ошибка соединения'; document.getElementById('coinHeadsBtn').disabled=false; document.getElementById('coinTailsBtn').disabled=false; }
   }
   document.getElementById('coinHeadsBtn').addEventListener('click', () => coinflipPlay('heads'));
   document.getElementById('coinTailsBtn').addEventListener('click', () => coinflipPlay('tails'));
 
-  // ===== РАКЕТА =====
+  // ===== РАКЕТА (пошаговая) =====
   document.getElementById('openRocketGame').addEventListener('click', () => { document.getElementById('rocketModal').style.display='block'; });
   document.getElementById('closeRocketBtn').addEventListener('click', () => { document.getElementById('rocketModal').style.display='none'; });
-  let rocketSessionId = null;
-  let rocketInterval = null;
-  let rocketMult = 1.0;
+  let rocketSessionId = null, rocketStep = 0;
 
   document.getElementById('rocketStartBtn').addEventListener('click', async () => {
     const bet = parseInt(document.getElementById('rocketBet').value);
@@ -1539,26 +1531,41 @@
     try {
       const data = await apiPost('/api/rocket/start', { bet });
       if (data.error) { document.getElementById('rocketResult').textContent = '❌ ' + data.error; document.getElementById('rocketStartBtn').disabled=false; return; }
-      rocketSessionId = data.sessionId;
-      rocketMult = 1.0;
+      rocketSessionId = data.sessionId; rocketStep = 0;
       document.getElementById('rocketMult').textContent = '×1.00';
-      document.getElementById('rocketResult').textContent = 'Ракета летит!';
+      document.getElementById('rocketResult').textContent = 'Лети!';
+      document.getElementById('rocketStepBtn').style.display = 'block';
       document.getElementById('rocketCashoutBtn').style.display = 'block';
-      if (rocketInterval) clearInterval(rocketInterval);
-      rocketInterval = setInterval(() => {
-        rocketMult = Math.round((rocketMult + 0.05) * 100) / 100;
-        document.getElementById('rocketMult').textContent = '×' + rocketMult.toFixed(2);
-      }, 300);
+      document.getElementById('rocketCashoutBtn').textContent = 'ЗАБРАТЬ';
     } catch (e) { document.getElementById('rocketResult').textContent = 'Ошибка соединения'; document.getElementById('rocketStartBtn').disabled=false; }
   });
-  document.getElementById('rocketCashoutBtn').addEventListener('click', async () => {
+  document.getElementById('rocketStepBtn').addEventListener('click', async () => {
     if (!rocketSessionId) return;
-    if (rocketInterval) clearInterval(rocketInterval);
-    document.getElementById('rocketCashoutBtn').disabled = true;
+    rocketStep++;
+    document.getElementById('rocketStepBtn').disabled = true;
     try {
-      const data = await apiPost('/api/rocket/cashout', { sessionId: rocketSessionId });
+      const data = await apiPost('/api/rocket/step', { sessionId: rocketSessionId, step: rocketStep });
       if (data.exploded) {
-        document.getElementById('rocketResult').textContent = '💥 Ракета взорвалась! Ты потерял ставку.';
+        document.getElementById('rocketResult').textContent = '💥 Взрыв! Ты потерял ставку.';
+        haptic('lose');
+        document.getElementById('rocketStepBtn').style.display = 'none';
+        document.getElementById('rocketCashoutBtn').style.display = 'none';
+        document.getElementById('rocketStartBtn').disabled = false;
+        rocketSessionId = null;
+      } else {
+        document.getElementById('rocketMult').textContent = '×' + data.mult.toFixed(2);
+        document.getElementById('rocketResult').textContent = `Шаг ${rocketStep} — ×${data.mult.toFixed(2)}`;
+        document.getElementById('rocketCashoutBtn').textContent = `ЗАБРАТЬ ${Math.round(parseInt(document.getElementById('rocketBet').value) * data.mult)} 🪙`;
+      }
+    } catch (e) { document.getElementById('rocketResult').textContent = 'Ошибка соединения'; }
+    document.getElementById('rocketStepBtn').disabled = false;
+  });
+  document.getElementById('rocketCashoutBtn').addEventListener('click', async () => {
+    if (!rocketSessionId || rocketStep < 1) return;
+    try {
+      const data = await apiPost('/api/rocket/cashout', { sessionId: rocketSessionId, step: rocketStep });
+      if (data.exploded) {
+        document.getElementById('rocketResult').textContent = '💥 Взрыв!';
         haptic('lose');
       } else if (data.win) {
         updateCoins(data.newBalance);
@@ -1567,9 +1574,9 @@
       } else {
         document.getElementById('rocketResult').textContent = '❌ ' + (data.error || 'Ошибка');
       }
-      document.getElementById('rocketStartBtn').disabled = false;
+      document.getElementById('rocketStepBtn').style.display = 'none';
       document.getElementById('rocketCashoutBtn').style.display = 'none';
-      document.getElementById('rocketCashoutBtn').disabled = false;
+      document.getElementById('rocketStartBtn').disabled = false;
       rocketSessionId = null;
     } catch (e) { document.getElementById('rocketResult').textContent = 'Ошибка соединения'; }
   });
@@ -1646,7 +1653,7 @@
     } catch (e) { document.getElementById('jumperResult').textContent = 'Ошибка соединения'; }
   });
 
-  // ===== СКРЕТЧ =====
+  // ===== СКРЕТЧ (исправлен) =====
   document.getElementById('openScratchGame').addEventListener('click', () => { document.getElementById('scratchModal').style.display='block'; });
   document.getElementById('closeScratchBtn').addEventListener('click', () => { document.getElementById('scratchModal').style.display='none'; });
   let scratchSessionId = null;
@@ -1660,7 +1667,7 @@
       const cell = document.createElement('div');
       cell.style.cssText = 'width:72px;height:72px;border-radius:12px;background:#222c46;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;';
       cell.dataset.index = i;
-      if (revealAll || cell.dataset.opened === '1') {
+      if (revealAll) {
         cell.textContent = v === 1 ? '💎' : '⬜';
         cell.style.background = v === 1 ? '#2a8a3a' : '#222c46';
       } else {
@@ -1701,6 +1708,11 @@
       } else {
         cell.textContent = '⬜';
         cell.style.background = '#222c46';
+        if (!scratchField.includes(1)) {
+          document.getElementById('scratchResult').textContent = '😕 Пустое поле. Попробуй ещё раз.';
+          scratchActive = false;
+          document.getElementById('scratchStartBtn').disabled = false;
+        }
       }
     } catch (e) { document.getElementById('scratchResult').textContent = 'Ошибка соединения'; }
   }
@@ -1743,7 +1755,7 @@
   }
   async function loadTop() {
     try {
-      const res = await fetch('/api/top', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(isTelegram ? { initData: tg.initData } : {}) });
+      const res = await fetch('/api/top', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify(isTelegram ? { initData: tg.initData } : {}) });
       const data = await res.json();
       const list = document.getElementById('topList');
       if (list && data.top) {
