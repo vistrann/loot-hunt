@@ -39,7 +39,6 @@
   body.light .bottom-nav{background:rgba(255,255,255,0.92);}
   .nav-btn{background:transparent;border:none;color:var(--muted);font-size:13px;font-weight:600;box-shadow:none;padding:8px 12px;border-radius:999px;}
   .nav-btn.active{color:#fff;background:#2a375e;}
-  body.light .nav-btn.active{color:#fff;}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9998;overflow-y:auto;padding:20px;}
   .modal-inner{max-width:460px;margin:0 auto;background:linear-gradient(145deg,var(--grad1),var(--grad2));padding:20px;border-radius:22px;border:1px solid var(--border);}
   .result{min-height:26px;margin:14px 0 0;color:var(--gold);font-size:17px;font-weight:700;}
@@ -71,12 +70,12 @@
   body.light #authScreen{background:rgba(244,247,255,0.98);}
   #authScreen .auth-box{max-width:380px;background:linear-gradient(145deg,var(--grad1),var(--grad2));padding:26px;border-radius:22px;border:1px solid var(--border);}
   #authScreen h2{color:var(--gold);}
+  .star-banner{background:linear-gradient(90deg,#ffd166,#ff8c42);color:#392509;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;margin:8px auto;display:inline-block;}
   @media (max-width:600px){.case-grid{grid-template-columns:1fr 1fr !important;}.case-card{padding:10px 8px;}.case-card h3{font-size:14px;}.top-bar{flex-wrap:wrap;padding:8px;}.content{padding:10px 10px 80px;}body{overflow-x:hidden;}}
 </style>
 </head>
 <body>
 
-  <!-- Экран входа в браузере -->
   <div id="authScreen">
     <div class="auth-box">
       <h2>🎁 Охота за лутом</h2>
@@ -92,6 +91,7 @@
     <button id="depositBtn" class="btn-top-deposit">Пополнить</button>
   </header>
   <div class="beta-warning">⚠️ Бета-режим. Возможны незначительные баги.</div>
+  <div id="starHourBanner" class="star-banner" style="display:none;">🌟 ЗВЁЗДНЫЙ ЧАС — двойной XP!</div>
 
   <main class="content" id="mainContent" style="display:none;">
     <section id="tab-games" class="tab-content" style="display:none;">
@@ -101,7 +101,11 @@
         <div class="case-card"><div style="font-size:38px;">💣</div><h3>Мины</h3><span class="price">Поле 5×5</span><button id="openMinesGame">ИГРАТЬ</button></div>
         <div class="case-card"><div style="font-size:38px;">🎡</div><h3>Рулетка</h3><span class="price">Красное/Чёрное/Зелёное</span><button id="openRouletteGame">ИГРАТЬ</button></div>
         <div class="case-card"><div style="font-size:38px;">🎯</div><h3>Колесо фортуны</h3><span class="price">Раз в неделю</span><button id="openWheelGame">КРУТИТЬ</button></div>
-        <div class="case-card" style="grid-column:1/-1;"><div style="font-size:38px;">🎲</div><h3>Plinko</h3><span class="price">8 / 9 / 10 / 12 рядов</span><button id="openPlinkoGame">ИГРАТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🎲</div><h3>Plinko</h3><span class="price">8 / 9 / 10 / 12 рядов</span><button id="openPlinkoGame">ИГРАТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🪙</div><h3>Монетка</h3><span class="price">Орёл/Решка ×2</span><button id="openCoinflipGame">ИГРАТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🚀</div><h3>Ракета</h3><span class="price">Множитель растёт</span><button id="openRocketGame">ИГРАТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🐸</div><h3>Прыгун</h3><span class="price">5 шагов</span><button id="openJumperGame">ИГРАТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🎫</div><h3>Скретч</h3><span class="price">Сотри поле</span><button id="openScratchGame">ИГРАТЬ</button></div>
       </div>
     </section>
 
@@ -115,11 +119,26 @@
         <div class="case-card"><div style="font-size:38px;">🌪️</div><h3>Элементальный</h3><span class="price">12 монет</span><button id="openElementalCase">ОТКРЫТЬ</button></div>
         <div class="case-card"><div style="font-size:38px;">🐾</div><h3>Зоокейс</h3><span class="price">12 монет</span><button id="openZooCase">ОТКРЫТЬ</button></div>
         <div class="case-card"><div style="font-size:38px;">🏆</div><h3>Legacy</h3><span class="price">25 монет</span><button id="openLegacyCase">ОТКРЫТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🍬</div><h3>Карамелька</h3><span class="price">7 монет</span><button id="openCaramelCase">ОТКРЫТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🐸</div><h3>Лягушка</h3><span class="price">18 монет</span><button id="openFrogCase">ОТКРЫТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🌌</div><h3>Космос</h3><span class="price">20 монет</span><button id="openSpaceCase">ОТКРЫТЬ</button></div>
+        <div class="case-card"><div style="font-size:38px;">🌊</div><h3>Океан</h3><span class="price">20 монет</span><button id="openOceanCase">ОТКРЫТЬ</button></div>
+      </div>
+      <div style="margin-top:8px;background:var(--card);padding:14px;border-radius:var(--radius);border:1px solid var(--border);">
+        <h3 style="color:var(--gold);margin-top:0;">🎁 Кейс-сюрприз</h3>
+        <p style="color:var(--muted);font-size:13px;">Бесплатный кейс раз в 30 минут — 1–10 🪙</p>
+        <div id="surpriseTimer" style="font-size:12px;color:var(--green);margin-bottom:8px;"></div>
+        <button id="surpriseBtn" style="width:100%;">ОТКРЫТЬ СЮРПРИЗ</button>
+        <div id="surpriseResult" style="color:var(--gold);font-weight:700;margin-top:8px;min-height:18px;"></div>
       </div>
     </section>
 
     <section id="tab-tasks" class="tab-content" style="display:none;">
       <h2>Задания</h2>
+      <div style="background:var(--card);padding:18px;border-radius:var(--radius);border:1px solid var(--border);margin-top:16px;">
+        <h3 style="color:var(--gold);margin-top:0;">📋 Задания дня</h3>
+        <div id="dailyTasksList" style="text-align:left;font-size:13px;color:var(--muted);">Загрузка...</div>
+      </div>
       <div style="background:var(--card);padding:18px;border-radius:var(--radius);border:1px solid var(--border);margin-top:16px;">
         <h3 style="color:var(--gold);margin-top:0;">📱 Реклама в TikTok</h3>
         <p style="color:var(--muted);font-size:13px;">Сними видео, выложи в TikTok, набери 100 просмотров — получи 50 монет.</p>
@@ -141,7 +160,6 @@
       <h2>🛒 Магазин</h2>
       <div class="case-grid">
         <div class="case-card"><div style="font-size:36px;">🎰</div><h3>Буст апгрейда</h3><span class="price">+5% на 1 игру</span><span class="price" style="color:var(--gold);font-weight:700;">50 🪙</span><button class="shop-buy-btn" data-item="boost_upgrade">КУПИТЬ</button></div>
-        <div class="case-card"><div style="font-size:36px;">🛡️</div><h3>Щит для мин</h3><span class="price">Спасает от 1 мины</span><span class="price" style="color:var(--gold);font-weight:700;">100 🪙</span><button class="shop-buy-btn" data-item="shield_mines">КУПИТЬ</button></div>
         <div class="case-card"><div style="font-size:36px;">💰</div><h3>Буст монет</h3><span class="price">×2 к выигрышу</span><span class="price" style="color:var(--gold);font-weight:700;">200 🪙</span><button class="shop-buy-btn" data-item="boost_coins">КУПИТЬ</button></div>
       </div>
       <div style="margin-top:18px;background:var(--card);padding:16px;border-radius:var(--radius);border:1px solid var(--border);">
@@ -166,6 +184,12 @@
           <div style="font-size:12px;color:var(--muted);">ID: <b id="profile-id">—</b></div>
           <div style="font-size:12px;color:var(--muted);">Уровень: <b id="profile-level">1</b> (XP: <span id="profile-xp">0</span>)</div>
         </div>
+      </div>
+
+      <div style="background:var(--card);padding:14px;border-radius:var(--radius);border:1px solid var(--border);margin-top:14px;">
+        <h3 style="color:var(--gold);margin-top:0;">💰 Кэшбэк</h3>
+        <div id="cashbackInfo" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Загрузка...</div>
+        <button id="cashbackBtn" style="width:100%;">ЗАБРАТЬ КЭШБЭК</button>
       </div>
 
       <div style="background:var(--card);padding:14px;border-radius:var(--radius);border:1px solid var(--border);margin-top:14px;">
@@ -412,6 +436,65 @@
     </div>
   </div>
 
+  <!-- Coinflip -->
+  <div id="coinflipModal" class="modal">
+    <div class="modal-inner">
+      <h2 style="color:var(--gold);">🪙 Монетка</h2>
+      <label style="color:var(--muted);font-size:13px;">Ставка:</label>
+      <input id="coinflipBet" type="number" min="1" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#11182b;color:#fff;margin:8px 0;">
+      <div id="coinflipCoin" style="width:120px;height:120px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe28a,#c98a00);display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 8px 20px #0008;">🪙</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button id="coinHeadsBtn" style="flex:1;">ОРЁЛ</button>
+        <button id="coinTailsBtn" style="flex:1;">РЕШКА</button>
+      </div>
+      <p id="coinflipResult" style="color:var(--gold);font-weight:700;min-height:22px;"></p>
+      <button id="closeCoinflipBtn" style="width:100%;background:transparent;border:1px solid var(--red);color:var(--red);margin-top:10px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Rocket -->
+  <div id="rocketModal" class="modal">
+    <div class="modal-inner">
+      <h2 style="color:var(--gold);">🚀 Ракета</h2>
+      <div id="rocketVisual" style="font-size:64px;margin:10px 0;">🚀</div>
+      <div id="rocketMult" style="font-size:24px;color:var(--gold);font-weight:800;min-height:30px;">×1.00</div>
+      <label style="color:var(--muted);font-size:13px;">Ставка:</label>
+      <input id="rocketBet" type="number" min="1" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#11182b;color:#fff;margin:8px 0;">
+      <button id="rocketStartBtn" style="width:100%;">ЗАПУСТИТЬ</button>
+      <button id="rocketCashoutBtn" style="width:100%;background:linear-gradient(180deg,#66cc66,#338833);color:#fff;display:none;margin-top:8px;">ЗАБРАТЬ</button>
+      <p id="rocketResult" style="color:var(--gold);font-weight:700;min-height:22px;"></p>
+      <button id="closeRocketBtn" style="width:100%;background:transparent;border:1px solid var(--red);color:var(--red);margin-top:10px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Jumper -->
+  <div id="jumperModal" class="modal">
+    <div class="modal-inner">
+      <h2 style="color:var(--gold);">🐸 Прыгун</h2>
+      <div id="jumperPath" style="display:flex;justify-content:center;gap:6px;margin:16px 0;"></div>
+      <label style="color:var(--muted);font-size:13px;">Ставка:</label>
+      <input id="jumperBet" type="number" min="1" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#11182b;color:#fff;margin:8px 0;">
+      <button id="jumperStartBtn" style="width:100%;">НАЧАТЬ</button>
+      <button id="jumperStepBtn" style="width:100%;display:none;margin-top:8px;">ПРЫЖОК</button>
+      <button id="jumperCashoutBtn" style="width:100%;display:none;margin-top:8px;background:linear-gradient(180deg,#66cc66,#338833);color:#fff;">ЗАБРАТЬ</button>
+      <p id="jumperResult" style="color:var(--gold);font-weight:700;min-height:22px;"></p>
+      <button id="closeJumperBtn" style="width:100%;background:transparent;border:1px solid var(--red);color:var(--red);margin-top:10px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Scratch -->
+  <div id="scratchModal" class="modal">
+    <div class="modal-inner">
+      <h2 style="color:var(--gold);">🎫 Скретч</h2>
+      <label style="color:var(--muted);font-size:13px;">Ставка:</label>
+      <input id="scratchBet" type="number" min="1" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#11182b;color:#fff;margin:8px 0;">
+      <button id="scratchStartBtn" style="width:100%;">КУПИТЬ ПОЛЕ</button>
+      <div id="scratchGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px auto;max-width:260px;"></div>
+      <p id="scratchResult" style="color:var(--gold);font-weight:700;min-height:22px;"></p>
+      <button id="closeScratchBtn" style="width:100%;background:transparent;border:1px solid var(--red);color:var(--red);margin-top:10px;">Закрыть</button>
+    </div>
+  </div>
+
 <script>
   const rewards = [
     { name:"Мишка",value:1,chance:15,icon:"🧸",rarity:"common" },
@@ -521,10 +604,41 @@
     { name:"Шар гаданий",value:30,chance:12,icon:"🔮",rarity:"epic" },
     { name:"Корона",value:100,chance:3,icon:"👑",rarity:"legendary" }
   ];
+  const caramelRewards = [
+    { name:"Карамелька",value:1,chance:30,icon:"🍬",rarity:"common" },
+    { name:"Леденец",value:3,chance:25,icon:"🍭",rarity:"common" },
+    { name:"Шоколадка",value:5,chance:20,icon:"🍫",rarity:"rare" },
+    { name:"Тортик",value:15,chance:15,icon:"🎂",rarity:"epic" },
+    { name:"Клубничный торт",value:50,chance:8,icon:"🍰",rarity:"legendary" },
+    { name:"Золотой торт",value:100,chance:2,icon:"🥮",rarity:"mythic" }
+  ];
+  const frogRewards = [
+    { name:"Лягушонок",value:2,chance:30,icon:"🐸",rarity:"common" },
+    { name:"Жабка",value:5,chance:25,icon:"🐸",rarity:"rare" },
+    { name:"Зелёный лягушонок",value:10,chance:20,icon:"🐸",rarity:"rare" },
+    { name:"Плюшевая лягушка",value:25,chance:15,icon:"🐸",rarity:"epic" },
+    { name:"Король-лягушка",value:75,chance:8,icon:"👑",rarity:"legendary" },
+    { name:"Лягушка-дракон",value:200,chance:2,icon:"🐉",rarity:"mythic" }
+  ];
+  const spaceRewards = [
+    { name:"Звёздочка",value:2,chance:30,icon:"🌟",rarity:"common" },
+    { name:"Планета",value:5,chance:25,icon:"🪐",rarity:"rare" },
+    { name:"Комета",value:10,chance:20,icon:"☄️",rarity:"rare" },
+    { name:"Галактика",value:25,chance:15,icon:"🌌",rarity:"epic" },
+    { name:"Чёрная дыра",value:75,chance:8,icon:"🕳️",rarity:"legendary" },
+    { name:"Сверхновая",value:200,chance:2,icon:"💥",rarity:"mythic" }
+  ];
+  const oceanRewards = [
+    { name:"Рыбка",value:2,chance:30,icon:"🐟",rarity:"common" },
+    { name:"Краб",value:5,chance:25,icon:"🦀",rarity:"rare" },
+    { name:"Дельфин",value:10,chance:20,icon:"🐬",rarity:"rare" },
+    { name:"Акула",value:25,chance:15,icon:"🦈",rarity:"epic" },
+    { name:"Осьминог",value:75,chance:8,icon:"🐙",rarity:"legendary" },
+    { name:"Кит",value:200,chance:2,icon:"🐋",rarity:"mythic" }
+  ];
 
   const tg = window.Telegram?.WebApp || { initData:"", expand:()=>{}, HapticFeedback:null };
   tg.expand?.();
-
   const isTelegram = !!tg.initData;
   let sessionUserId = null;
   let coins = 0;
@@ -546,7 +660,12 @@
     if (pc) pc.textContent = coins;
   }
 
-  // ===== АВТОРИЗАЦИЯ =====
+  async function apiPost(url, body={}) {
+    if (isTelegram) body.initData = tg.initData;
+    const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    return r.json();
+  }
+
   async function initAuth() {
     if (isTelegram) {
       document.getElementById('mainContent').style.display = 'block';
@@ -555,7 +674,6 @@
       afterLoad();
       return;
     }
-    // браузер: проверяем cookie-сессию
     try {
       const r = await fetch('/api/auth/me', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
       if (r.ok) {
@@ -569,7 +687,6 @@
         return;
       }
     } catch (e) {}
-    // показываем экран входа
     document.getElementById('authScreen').style.display = 'flex';
   }
 
@@ -585,13 +702,8 @@
         try {
           const c = await fetch('/api/auth/check?token=' + data.token);
           const cd = await c.json();
-          if (cd.status === 'confirmed') {
-            clearInterval(poll);
-            location.reload();
-          } else if (cd.status === 'rejected') {
-            clearInterval(poll);
-            statusEl.textContent = '❌ Вход отклонён';
-          }
+          if (cd.status === 'confirmed') { clearInterval(poll); location.reload(); }
+          else if (cd.status === 'rejected') { clearInterval(poll); statusEl.textContent = '❌ Вход отклонён'; }
         } catch (e) {}
       }, 2000);
     } catch (e) { statusEl.textContent = 'Ошибка соединения'; }
@@ -602,20 +714,11 @@
     location.reload();
   });
 
-  // ===== ЗАГРУЗКА ДАННЫХ (в браузере без initData) =====
-  async function apiPost(url, body={}) {
-    if (isTelegram) body.initData = tg.initData;
-    const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-    return r.json();
-  }
-
   async function loadBalance() {
     try {
       let data;
-      if (isTelegram) {
-        data = await apiPost('/api/me');
-      } else {
-        // в браузере используем /api/auth/me
+      if (isTelegram) data = await apiPost('/api/me');
+      else {
         const r = await fetch('/api/auth/me', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
         data = await r.json();
       }
@@ -627,6 +730,9 @@
       if (data.telegram_id) {
         sessionUserId = data.telegram_id;
         document.getElementById('profile-id').textContent = data.telegram_id;
+      }
+      if (data.starHour) {
+        document.getElementById('starHourBanner').style.display = 'inline-block';
       }
     } catch (err) {}
   }
@@ -643,6 +749,7 @@
     checkDailyStatus();
     loadOnline();
     setInterval(loadOnline, 30000);
+    checkSurpriseStatus();
     if (tg.initData) {
       try {
         const user = JSON.parse(new URLSearchParams(tg.initData).get('user'));
@@ -676,8 +783,9 @@
       document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
       document.getElementById(btn.dataset.tab).style.display = 'block';
       if (btn.dataset.tab === 'tab-shop') loadShopInventory();
+      if (btn.dataset.tab === 'tab-tasks') loadDailyTasks();
       if (btn.dataset.tab === 'tab-profile') {
-        loadHistory(); loadTop(); loadRef(); loadGifts(); loadAchievements(); loadStats(); loadDrops();
+        loadHistory(); loadTop(); loadRef(); loadGifts(); loadAchievements(); loadStats(); loadDrops(); loadCashback();
       }
     });
   });
@@ -714,6 +822,10 @@
     else if (type === 'daily') { caseModalTitle.textContent = '🎁 Ежедневный'; caseOpenBtn.textContent = 'ОТКРЫТЬ БЕСПЛАТНО'; caseOpenBtn.onclick = () => openCase('daily','/api/daily',0,dailyRewards); label.textContent='БОНУС'; }
     else if (type === 'zoo') { caseModalTitle.textContent = '🐾 Зоокейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 12 МОНЕТ'; caseOpenBtn.onclick = () => openCase('zoo','/api/open-zoo-case',12,zooRewards); label.textContent='ЗОО'; }
     else if (type === 'legacy') { caseModalTitle.textContent = '🏆 Legacy кейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 25 МОНЕТ'; caseOpenBtn.onclick = () => openCase('legacy','/api/open-legacy-case',25,legacyRewards); label.textContent='LEGACY'; }
+    else if (type === 'caramel') { caseModalTitle.textContent = '🍬 Карамельный кейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 7 МОНЕТ'; caseOpenBtn.onclick = () => openCase('caramel','/api/open-caramel-case',7,caramelRewards); label.textContent='КАРАМЕЛЬ'; }
+    else if (type === 'frog') { caseModalTitle.textContent = '🐸 Лягушачий кейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 18 МОНЕТ'; caseOpenBtn.onclick = () => openCase('frog','/api/open-frog-case',18,frogRewards); label.textContent='ЛЯГУШКА'; }
+    else if (type === 'space') { caseModalTitle.textContent = '🌌 Космический кейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 20 МОНЕТ'; caseOpenBtn.onclick = () => openCase('space','/api/open-space-case',20,spaceRewards); label.textContent='КОСМОС'; }
+    else if (type === 'ocean') { caseModalTitle.textContent = '🌊 Океанский кейс'; caseOpenBtn.textContent = 'ОТКРЫТЬ ЗА 20 МОНЕТ'; caseOpenBtn.onclick = () => openCase('ocean','/api/open-ocean-case',20,oceanRewards); label.textContent='ОКЕАН'; }
     caseOpenBtn.disabled = false;
   }
 
@@ -725,6 +837,10 @@
   document.getElementById('dailyBtn').addEventListener('click', () => openCaseModal('daily'));
   document.getElementById('openZooCase').addEventListener('click', () => openCaseModal('zoo'));
   document.getElementById('openLegacyCase').addEventListener('click', () => openCaseModal('legacy'));
+  document.getElementById('openCaramelCase').addEventListener('click', () => openCaseModal('caramel'));
+  document.getElementById('openFrogCase').addEventListener('click', () => openCaseModal('frog'));
+  document.getElementById('openSpaceCase').addEventListener('click', () => openCaseModal('space'));
+  document.getElementById('openOceanCase').addEventListener('click', () => openCaseModal('ocean'));
   caseCloseBtn.addEventListener('click', () => caseModal.style.display = 'none');
 
   function fillReel(rewardList, winner) {
@@ -823,6 +939,7 @@
         animateReel(rewardList, data.winner, data.newBalance, `Выпало: ${data.winner.name}`, data.pendingId);
       }
       if (type === 'daily') setTimeout(checkDailyStatus, 5500);
+      progressTask('open_2_cases', 1);
     } catch (err) {
       caseResult.textContent = 'Ошибка соединения';
       caseOpenBtn.disabled = false;
@@ -944,6 +1061,81 @@
     const dailyTimer = document.getElementById('dailyTimer');
     if (dailyTimerInterval) clearInterval(dailyTimerInterval);
     dailyTimer.textContent=''; dailyBtn.disabled=false; dailyBtn.style.opacity='1';
+  }
+
+  // ===== КЕЙС-СЮРПРИЗ =====
+  let surpriseInterval = null;
+  async function checkSurpriseStatus() {
+    try {
+      const data = await apiPost('/api/surprise/status');
+      const btn = document.getElementById('surpriseBtn');
+      const timer = document.getElementById('surpriseTimer');
+      if (data.available) {
+        btn.disabled = false;
+        timer.textContent = 'Доступно!';
+      } else {
+        btn.disabled = true;
+        timer.textContent = 'Жди 30 минут...';
+      }
+    } catch (e) {}
+  }
+  document.getElementById('surpriseBtn').addEventListener('click', async () => {
+    document.getElementById('surpriseBtn').disabled = true;
+    try {
+      const data = await apiPost('/api/surprise/open');
+      if (data.error) { document.getElementById('surpriseResult').textContent = '❌ ' + data.error; return; }
+      updateCoins(data.newBalance);
+      document.getElementById('surpriseResult').textContent = `🎁 Ты получил ${data.reward} 🪙!`;
+      haptic('win');
+      checkSurpriseStatus();
+    } catch (e) { document.getElementById('surpriseResult').textContent = 'Ошибка соединения'; }
+  });
+
+  // ===== КЕЙСБЭК =====
+  async function loadCashback() {
+    try {
+      const data = await apiPost('/api/cashback/status');
+      document.getElementById('cashbackInfo').textContent = `Доступно кэшбэка: ${data.available || 0} 🪙`;
+    } catch (e) {}
+  }
+  document.getElementById('cashbackBtn').addEventListener('click', async () => {
+    try {
+      const data = await apiPost('/api/cashback/claim');
+      if (data.error) return alert('❌ ' + data.error);
+      updateCoins(data.newBalance);
+      alert(`✅ Получено ${data.amount} 🪙 кэшбэка!`);
+      loadCashback();
+    } catch (e) { alert('Ошибка соединения'); }
+  });
+
+  // ===== ЗАДАНИЯ ДНЯ =====
+  async function loadDailyTasks() {
+    try {
+      const data = await apiPost('/api/daily-tasks');
+      const list = document.getElementById('dailyTasksList');
+      if (list && data.tasks) {
+        list.innerHTML = data.tasks.map(t => {
+          const done = t.progress >= t.goal;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff11;">
+            <span>${done ? '✅' : '⬜'} ${t.title} (${t.progress}/${t.goal})</span>
+            <button class="task-claim-btn" data-key="${t.key}" ${done && !t.claimed ? '' : 'disabled'} style="padding:4px 10px;font-size:12px;">+${t.reward} 🪙</button>
+          </div>`;
+        }).join('');
+        list.querySelectorAll('.task-claim-btn').forEach(b => {
+          b.addEventListener('click', async () => {
+            b.disabled = true;
+            try {
+              const res = await apiPost('/api/daily-tasks/claim', { key: b.dataset.key });
+              if (res.success) { updateCoins(res.newBalance); loadDailyTasks(); } else alert('❌ ' + (res.error||''));
+            } catch (e) { alert('Ошибка соединения'); }
+          });
+        });
+      }
+    } catch (e) {}
+  }
+  function progressTask(key, add) {
+    // Просто перезагружаем задания, сервер сам обновляет прогресс при игре
+    if (document.getElementById('tab-tasks').style.display !== 'none') loadDailyTasks();
   }
 
   // ===== АПГРЕЙД =====
@@ -1071,7 +1263,7 @@
     } catch (e) { document.getElementById('upgradeResult').textContent = 'Ошибка соединения'; document.getElementById('upgradeBtn').disabled=false; spinning=false; }
   });
 
-  // ===== МИНЫ =====
+  // ===== МИНЫ (без щита) =====
   document.getElementById('openMinesGame').addEventListener('click', () => { document.getElementById('minesModal').style.display='block'; });
   document.getElementById('closeMinesBtn').addEventListener('click', () => { document.getElementById('minesModal').style.display='none'; });
 
@@ -1107,11 +1299,6 @@
     if (!minesActive || cell.dataset.opened === '1') return;
     cell.dataset.opened = '1';
     if (minesFieldData[index]) {
-      const invData = await apiPost('/api/shop/inventory');
-      if (invData.shield_mines > 0) {
-        await apiPost('/api/mines/use-shield');
-        cell.style.background='#ffaa00'; cell.textContent='🛡️'; document.getElementById('minesResult').textContent='🛡️ Щит спас от мины!'; return;
-      }
       cell.style.background='#cc0000'; cell.textContent='💣'; minesActive=false;
       if (minesSessionId) apiPost('/api/mines/lose', { sessionId: minesSessionId }).catch(()=>{});
       haptic('lose');
@@ -1231,7 +1418,6 @@
         pctx.fill();
       }
     }
-    // слоты
     const mults = PLINKO_MULTS[rows];
     const slotW = (W - padX * 2) / mults.length;
     const slotY = H - 30;
@@ -1247,7 +1433,6 @@
       pctx.textAlign = 'center';
       pctx.fillText(m.toFixed(2), x, slotY + 15);
     });
-    // отображение внизу
     const multsHtml = mults.map(m => `<span style="background:hsl(${m>=2?280:m>=1?50:140},80%,60%);padding:4px 6px;border-radius:6px;">×${m}</span>`).join('');
     document.getElementById('plinkoMults').innerHTML = multsHtml;
   }
@@ -1271,15 +1456,12 @@
     const slotW = (W - padX * 2) / mults.length;
     const finalX = padX + rightMoves * slotW + slotW / 2;
     const finalY = H - 40;
-
     const duration = 1400;
     const startTime = performance.now();
     function frame(now) {
       const t = Math.min(1, (now - startTime) / duration);
-      // параболическое падение с покачиванием
       const x = startX + (finalX - startX) * t + Math.sin(t * 20) * (1 - t) * 8;
       const y = startY + (finalY - startY) * (t * t);
-      // перерисовка
       renderPlinkoBoard(plinkoRows);
       pctx.beginPath();
       pctx.arc(x, y, 7, 0, Math.PI * 2);
@@ -1288,9 +1470,7 @@
       pctx.shadowBlur = 12;
       pctx.fill();
       pctx.shadowBlur = 0;
-      if (t < 1) {
-        plinkoAnim = requestAnimationFrame(frame);
-      }
+      if (t < 1) plinkoAnim = requestAnimationFrame(frame);
     }
     cancelAnimationFrame(plinkoAnim);
     plinkoAnim = requestAnimationFrame(frame);
@@ -1316,6 +1496,215 @@
     } catch (e) { document.getElementById('plinkoResult').textContent = 'Ошибка соединения'; document.getElementById('plinkoDropBtn').disabled=false; }
   });
 
+  // ===== МОНЕТКА =====
+  document.getElementById('openCoinflipGame').addEventListener('click', () => { document.getElementById('coinflipModal').style.display='block'; });
+  document.getElementById('closeCoinflipBtn').addEventListener('click', () => { document.getElementById('coinflipModal').style.display='none'; });
+  async function coinflipPlay(choice) {
+    const bet = parseInt(document.getElementById('coinflipBet').value);
+    if (!bet || bet < 1) return alert('Введите ставку');
+    document.getElementById('coinHeadsBtn').disabled = true;
+    document.getElementById('coinTailsBtn').disabled = true;
+    document.getElementById('coinflipResult').textContent = 'Крутим...';
+    try {
+      const data = await apiPost('/api/coinflip', { bet, choice });
+      if (data.error) { document.getElementById('coinflipResult').textContent = '❌ ' + data.error; document.getElementById('coinHeadsBtn').disabled=false; document.getElementById('coinTailsBtn').disabled=false; return; }
+      const coin = document.getElementById('coinflipCoin');
+      coin.style.transform = 'rotateY(1800deg)';
+      coin.style.transition = 'transform 1.5s';
+      setTimeout(() => {
+        updateCoins(data.newBalance);
+        document.getElementById('coinflipResult').textContent = data.win ? `✅ Выигрыш! Выпало: ${data.result}` : `❌ Проигрыш. Выпало: ${data.result}`;
+        if (data.win) { haptic('win'); launchConfetti(); } else haptic('lose');
+        document.getElementById('coinHeadsBtn').disabled=false;
+        document.getElementById('coinTailsBtn').disabled=false;
+        coin.style.transform = 'rotateY(0deg)';
+        coin.style.transition = 'none';
+      }, 1500);
+    } catch (e) { document.getElementById('coinflipResult').textContent = 'Ошибка соединения'; document.getElementById('coinHeadsBtn').disabled=false; document.getElementById('coinTailsBtn').disabled=false; }
+  }
+  document.getElementById('coinHeadsBtn').addEventListener('click', () => coinflipPlay('heads'));
+  document.getElementById('coinTailsBtn').addEventListener('click', () => coinflipPlay('tails'));
+
+  // ===== РАКЕТА =====
+  document.getElementById('openRocketGame').addEventListener('click', () => { document.getElementById('rocketModal').style.display='block'; });
+  document.getElementById('closeRocketBtn').addEventListener('click', () => { document.getElementById('rocketModal').style.display='none'; });
+  let rocketSessionId = null;
+  let rocketInterval = null;
+  let rocketMult = 1.0;
+
+  document.getElementById('rocketStartBtn').addEventListener('click', async () => {
+    const bet = parseInt(document.getElementById('rocketBet').value);
+    if (!bet || bet < 1) return alert('Введите ставку');
+    document.getElementById('rocketStartBtn').disabled = true;
+    try {
+      const data = await apiPost('/api/rocket/start', { bet });
+      if (data.error) { document.getElementById('rocketResult').textContent = '❌ ' + data.error; document.getElementById('rocketStartBtn').disabled=false; return; }
+      rocketSessionId = data.sessionId;
+      rocketMult = 1.0;
+      document.getElementById('rocketMult').textContent = '×1.00';
+      document.getElementById('rocketResult').textContent = 'Ракета летит!';
+      document.getElementById('rocketCashoutBtn').style.display = 'block';
+      if (rocketInterval) clearInterval(rocketInterval);
+      rocketInterval = setInterval(() => {
+        rocketMult = Math.round((rocketMult + 0.05) * 100) / 100;
+        document.getElementById('rocketMult').textContent = '×' + rocketMult.toFixed(2);
+      }, 300);
+    } catch (e) { document.getElementById('rocketResult').textContent = 'Ошибка соединения'; document.getElementById('rocketStartBtn').disabled=false; }
+  });
+  document.getElementById('rocketCashoutBtn').addEventListener('click', async () => {
+    if (!rocketSessionId) return;
+    if (rocketInterval) clearInterval(rocketInterval);
+    document.getElementById('rocketCashoutBtn').disabled = true;
+    try {
+      const data = await apiPost('/api/rocket/cashout', { sessionId: rocketSessionId });
+      if (data.exploded) {
+        document.getElementById('rocketResult').textContent = '💥 Ракета взорвалась! Ты потерял ставку.';
+        haptic('lose');
+      } else if (data.win) {
+        updateCoins(data.newBalance);
+        document.getElementById('rocketResult').textContent = `✅ Забрал ${data.winAmount} 🪙!`;
+        launchConfetti(); haptic('win');
+      } else {
+        document.getElementById('rocketResult').textContent = '❌ ' + (data.error || 'Ошибка');
+      }
+      document.getElementById('rocketStartBtn').disabled = false;
+      document.getElementById('rocketCashoutBtn').style.display = 'none';
+      document.getElementById('rocketCashoutBtn').disabled = false;
+      rocketSessionId = null;
+    } catch (e) { document.getElementById('rocketResult').textContent = 'Ошибка соединения'; }
+  });
+
+  // ===== ПРЫГУН =====
+  document.getElementById('openJumperGame').addEventListener('click', () => { document.getElementById('jumperModal').style.display='block'; });
+  document.getElementById('closeJumperBtn').addEventListener('click', () => { document.getElementById('jumperModal').style.display='none'; });
+  let jumperSessionId = null;
+  let jumperStep = 0;
+
+  function renderJumperPath(step) {
+    const path = document.getElementById('jumperPath');
+    path.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const cell = document.createElement('div');
+      cell.style.cssText = `width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:${i <= step ? '#2a8a3a' : '#222c46'};border:1px solid #ffffff22;`;
+      cell.textContent = i === step ? '🐸' : i < step ? '✅' : '⬜';
+      path.appendChild(cell);
+    }
+  }
+  renderJumperPath(0);
+
+  document.getElementById('jumperStartBtn').addEventListener('click', async () => {
+    const bet = parseInt(document.getElementById('jumperBet').value);
+    if (!bet || bet < 1) return alert('Введите ставку');
+    document.getElementById('jumperStartBtn').disabled = true;
+    try {
+      const data = await apiPost('/api/jumper/start', { bet });
+      if (data.error) { document.getElementById('jumperResult').textContent = '❌ ' + data.error; document.getElementById('jumperStartBtn').disabled=false; return; }
+      jumperSessionId = data.sessionId;
+      jumperStep = 0;
+      renderJumperPath(0);
+      document.getElementById('jumperResult').textContent = 'Прыгай!';
+      document.getElementById('jumperStepBtn').style.display = 'block';
+      document.getElementById('jumperCashoutBtn').style.display = 'none';
+    } catch (e) { document.getElementById('jumperResult').textContent = 'Ошибка соединения'; document.getElementById('jumperStartBtn').disabled=false; }
+  });
+  document.getElementById('jumperStepBtn').addEventListener('click', async () => {
+    if (!jumperSessionId) return;
+    jumperStep++;
+    document.getElementById('jumperStepBtn').disabled = true;
+    try {
+      const data = await apiPost('/api/jumper/step', { sessionId: jumperSessionId, step: jumperStep });
+      if (data.fall) {
+        document.getElementById('jumperResult').textContent = '❌ Упал! Ты потерял ставку.';
+        haptic('lose');
+        renderJumperPath(jumperStep);
+        document.getElementById('jumperStepBtn').style.display = 'none';
+        document.getElementById('jumperStartBtn').disabled = false;
+        jumperSessionId = null;
+      } else {
+        renderJumperPath(jumperStep);
+        document.getElementById('jumperResult').textContent = `Шаг ${jumperStep} — ×${data.mult}`;
+        document.getElementById('jumperCashoutBtn').style.display = 'block';
+        if (jumperStep >= 5) {
+          document.getElementById('jumperStepBtn').style.display = 'none';
+          document.getElementById('jumperResult').textContent = 'Ты на вершине! Забери выигрыш.';
+        }
+      }
+    } catch (e) { document.getElementById('jumperResult').textContent = 'Ошибка соединения'; }
+    document.getElementById('jumperStepBtn').disabled = false;
+  });
+  document.getElementById('jumperCashoutBtn').addEventListener('click', async () => {
+    if (!jumperSessionId || jumperStep < 1) return;
+    try {
+      const data = await apiPost('/api/jumper/cashout', { sessionId: jumperSessionId, step: jumperStep });
+      updateCoins(data.newBalance);
+      document.getElementById('jumperResult').textContent = `✅ Забрал ${data.winAmount} 🪙!`;
+      launchConfetti(); haptic('win');
+      document.getElementById('jumperStepBtn').style.display = 'none';
+      document.getElementById('jumperCashoutBtn').style.display = 'none';
+      document.getElementById('jumperStartBtn').disabled = false;
+      jumperSessionId = null;
+    } catch (e) { document.getElementById('jumperResult').textContent = 'Ошибка соединения'; }
+  });
+
+  // ===== СКРЕТЧ =====
+  document.getElementById('openScratchGame').addEventListener('click', () => { document.getElementById('scratchModal').style.display='block'; });
+  document.getElementById('closeScratchBtn').addEventListener('click', () => { document.getElementById('scratchModal').style.display='none'; });
+  let scratchSessionId = null;
+  let scratchField = [];
+  let scratchActive = false;
+
+  function renderScratchGrid(field, revealAll=false) {
+    const grid = document.getElementById('scratchGrid');
+    grid.innerHTML = '';
+    field.forEach((v, i) => {
+      const cell = document.createElement('div');
+      cell.style.cssText = 'width:72px;height:72px;border-radius:12px;background:#222c46;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;';
+      cell.dataset.index = i;
+      if (revealAll || cell.dataset.opened === '1') {
+        cell.textContent = v === 1 ? '💎' : '⬜';
+        cell.style.background = v === 1 ? '#2a8a3a' : '#222c46';
+      } else {
+        cell.textContent = '❓';
+      }
+      cell.addEventListener('click', () => scratchCell(i, cell));
+      grid.appendChild(cell);
+    });
+  }
+
+  document.getElementById('scratchStartBtn').addEventListener('click', async () => {
+    const bet = parseInt(document.getElementById('scratchBet').value);
+    if (!bet || bet < 1) return alert('Введите ставку');
+    document.getElementById('scratchStartBtn').disabled = true;
+    try {
+      const data = await apiPost('/api/scratch/start', { bet });
+      if (data.error) { document.getElementById('scratchResult').textContent = '❌ ' + data.error; document.getElementById('scratchStartBtn').disabled=false; return; }
+      scratchSessionId = data.sessionId;
+      scratchField = data.field;
+      scratchActive = true;
+      renderScratchGrid(scratchField);
+      document.getElementById('scratchResult').textContent = 'Стирай клетки!';
+    } catch (e) { document.getElementById('scratchResult').textContent = 'Ошибка соединения'; document.getElementById('scratchStartBtn').disabled=false; }
+  });
+
+  async function scratchCell(index, cell) {
+    if (!scratchActive || cell.dataset.opened === '1') return;
+    cell.dataset.opened = '1';
+    try {
+      const data = await apiPost('/api/scratch/open', { sessionId: scratchSessionId, index });
+      if (data.win) {
+        updateCoins(data.newBalance);
+        document.getElementById('scratchResult').textContent = `🎉 Ты нашёл приз: +${data.reward} 🪙!`;
+        launchConfetti(); haptic('win');
+        scratchActive = false;
+        renderScratchGrid(scratchField, true);
+        document.getElementById('scratchStartBtn').disabled = false;
+      } else {
+        cell.textContent = '⬜';
+        cell.style.background = '#222c46';
+      }
+    } catch (e) { document.getElementById('scratchResult').textContent = 'Ошибка соединения'; }
+  }
+
   // ===== МАГАЗИН =====
   document.querySelectorAll('.shop-buy-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -1340,7 +1729,7 @@
     try {
       const data = await apiPost('/api/shop/inventory');
       const inv = document.getElementById('shopInventory');
-      if (inv) inv.innerHTML = `🎰 Бустов апгрейда: <b>${data.boost_upgrade||0}</b> · 🛡️ Щитов: <b>${data.shield_mines||0}</b> · 💰 Бустов монет: <b>${data.boost_coins||0}</b>`;
+      if (inv) inv.innerHTML = `🎰 Бустов апгрейда: <b>${data.boost_upgrade||0}</b> · 💰 Бустов монет: <b>${data.boost_coins||0}</b>`;
     } catch (e) {}
   }
 
@@ -1477,7 +1866,7 @@
     }
   }
 
-  // ===== ЗАДАНИЯ =====
+  // ===== ЗАДАНИЯ (кнопки) =====
   document.getElementById('tiktokTaskBtn').addEventListener('click', () => tg.openTelegramLink('https://t.me/LootHunt_123_bot?start=task_tiktok'));
   document.getElementById('storyTaskBtn').addEventListener('click', () => tg.openTelegramLink('https://t.me/LootHunt_123_bot?start=task_story'));
   document.getElementById('postTaskBtn').addEventListener('click', () => tg.openTelegramLink('https://t.me/LootHunt_123_bot?start=task_post'));
